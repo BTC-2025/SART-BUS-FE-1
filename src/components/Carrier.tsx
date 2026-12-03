@@ -177,7 +177,7 @@ export default function Carrier({ partnerDetails, onNavigate = () => { }, urlSub
     try {
       slugDecoded = decodeURIComponent(decodeURIComponent(slugDecoded));
     } catch {
-      try { slugDecoded = decodeURIComponent(slugDecoded); } catch {}
+      try { slugDecoded = decodeURIComponent(slugDecoded); } catch { }
     }
     slugDecoded = slugDecoded.toLowerCase().trim();
     const slugClean = slugDecoded.replace(/[^a-z0-9]/g, '');
@@ -763,48 +763,7 @@ export default function Carrier({ partnerDetails, onNavigate = () => { }, urlSub
                           </button>
 
                           {/* Availability Toggle Switch */}
-                          <label
-                            style={{
-                              margin: 0,
-                              position: 'relative',
-                              display: 'inline-block',
-                              width: '40px',
-                              height: '22px'
-                            }}
-                            title={!carrier.isAvailable && carrier.bookingDetails ? 'Trip in progress - Complete trip to release vehicle' : 'Toggle vehicle availability'}
-                          >
-                            <input
-                              type="checkbox"
-                              checked={Boolean(carrier.isAvailable)}
-                              disabled={!carrier.isAvailable && Boolean(carrier.bookingDetails)}
-                              onChange={() => toggleAvailability(carrier.id)}
-                              style={{ opacity: 0, width: 0, height: 0 }}
-                            />
-                            <span
-                              style={{
-                                position: 'absolute',
-                                cursor: (!carrier.isAvailable && Boolean(carrier.bookingDetails)) ? 'not-allowed' : 'pointer',
-                                top: 0, left: 0, right: 0, bottom: 0,
-                                backgroundColor: carrier.isAvailable ? '#16a34a' : '#cbd5e1',
-                                borderRadius: '22px',
-                                transition: '0.25s'
-                              }}
-                            >
-                              <span
-                                style={{
-                                  position: 'absolute',
-                                  height: '16px',
-                                  width: '16px',
-                                  left: carrier.isAvailable ? '20px' : '3px',
-                                  bottom: '3px',
-                                  backgroundColor: '#ffffff',
-                                  borderRadius: '50%',
-                                  transition: '0.25s',
-                                  boxShadow: '0 1px 3px rgba(0,0,0,0.25)'
-                                }}
-                              />
-                            </span>
-                          </label>
+
                         </div>
                       </div>
                     </div>

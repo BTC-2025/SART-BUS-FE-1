@@ -8,6 +8,7 @@ import RentalVehiclesIndex from './components/rentalVehicles/RentalVehiclesIndex
 import Carrier from './components/Carrier';
 import HireDrivers from './components/HireDrivers';
 import ParkingSlot from './components/ParkingSlot';
+import SpareParts from './components/SpareParts';
 import EnableLocationModal from './components/EnableLocationModal';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
@@ -40,6 +41,9 @@ export default function App() {
   // Also supports sub-routes like: /rentals/toyota-alphard or /carriers/AddNewVehicle
   const parseCurrentLocation = () => {
     const path = window.location.pathname.toLowerCase();
+    if (path.includes('spareparts')) {
+      return { tab: 'spareparts', vehicleSlug: null };
+    }
     if (path.startsWith('/rentals/')) {
       const vehicleSlug = path.replace('/rentals/', '').replace(/\/$/, '');
       return { tab: 'rentals', vehicleSlug: decodeURIComponent(vehicleSlug) };
@@ -217,6 +221,9 @@ export default function App() {
             urlSubPath={currentVehicleSlug}
           />
         );
+
+      case 'spareparts':
+        return <SpareParts partnerDetails={partnerDetails} />;
 
       case 'branches':
       case 'managebranches':

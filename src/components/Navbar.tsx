@@ -34,6 +34,7 @@ export default function Navbar({
   // Notification dropdown states & API sync (matching user image)
   const [isNotifDropdownOpen, setIsNotifDropdownOpen] = useState(false);
   const notifMenuRef = useRef<HTMLDivElement>(null);
+  const [isMyServeOpen, setIsMyServeOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
 
@@ -793,7 +794,7 @@ export default function Navbar({
       {/* 2. SUB NAV BAR: Render only if showSubNav is true */}
       {showSubNav && (
         <nav className="sub-category-navbar">
-          <div className="sub-nav-tabs-wrapper">
+          <div className="sub-nav-tabs-wrapper" style={{ width: '100%' }}>
             {/* Tab 1: Rental Vehicles */}
             <button
               type="button"
@@ -833,6 +834,89 @@ export default function Navbar({
               <i className="fa-solid fa-square-parking"></i>
               <span>Parkings</span>
             </button>
+
+            {/* Right-aligned My Serve Dropdown */}
+            <div style={{ position: 'relative', marginLeft: 'auto' }}>
+              <button
+                type="button"
+                className={`sub-nav-pill-btn ${isMyServeOpen ? 'active' : ''}`}
+                onClick={() => setIsMyServeOpen((prev) => !prev)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <i className="fa-solid fa-briefcase"></i>
+                <span>My Serve</span>
+                <i
+                  className={`fa-solid ${isMyServeOpen ? 'fa-chevron-up' : 'fa-chevron-down'}`}
+                  style={{ fontSize: '11px', marginLeft: '2px' }}
+                ></i>
+              </button>
+
+              {isMyServeOpen && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: 'calc(100% + 8px)',
+                    right: 0,
+                    minWidth: '250px',
+                    background: '#ffffff',
+                    border: '1px solid #e2e8f0',
+                    borderRadius: '14px',
+                    boxShadow: '0 12px 30px rgba(15, 23, 42, 0.14)',
+                    padding: '6px',
+                    zIndex: 1200,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '2px'
+                  }}
+                >
+                  {[
+                    { label: 'Buy / Sell Vehicle', icon: 'fa-car-side', href: '/store/Buy&Sell' },
+                    { label: 'Spare Parts & Accessories', icon: 'fa-gears', href: '/SpareParts&Accessories' },
+                    { label: 'Mechanic & Service', icon: 'fa-wrench', href: '/store/Mechanic&Service' },
+                    { label: '24/7 Roadside Assistance', icon: 'fa-truck-medical', badge: 'SOS', href: '/store/RoadsideAssistance' },
+                    { label: 'Compare Vehicles', icon: 'fa-code-compare', href: '/store/CompareVehicles' },
+                    { label: 'EV & Fuel', icon: 'fa-charging-station', href: '/store/EV&Fuel' }
+                  ].map((item) => (
+                    <a
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setIsMyServeOpen(false)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '10px',
+                        padding: '10px 12px',
+                        borderRadius: '10px',
+                        textDecoration: 'none',
+                        color: '#0f172a',
+                        fontSize: '13px',
+                        fontWeight: 600
+                      }}
+                    >
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
+                        <i className={`fa-solid ${item.icon}`} style={{ color: '#ef4444', width: '16px', textAlign: 'center' }}></i>
+                        <span>{item.label}</span>
+                      </span>
+                      {item.badge && (
+                        <span
+                          style={{
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            padding: '2px 7px',
+                            borderRadius: '999px',
+                            background: '#ef4444',
+                            color: '#ffffff'
+                          }}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </nav>
       )}
