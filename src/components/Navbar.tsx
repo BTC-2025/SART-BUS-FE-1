@@ -835,8 +835,22 @@ export default function Navbar({
               <span>Parkings</span>
             </button>
 
-            {/* Right-aligned My Serve Dropdown */}
-            <div style={{ position: 'relative', marginLeft: 'auto' }}>
+            {/* Right-aligned Help & Support + My Serve */}
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>
+              <button
+                type="button"
+                className="sub-nav-pill-btn"
+                onClick={() => {
+                  if (onNavigate) onNavigate('help');
+                  else window.location.href = '/help';
+                }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <i className="fa-solid fa-headset"></i>
+                <span>Help &amp; Support</span>
+              </button>
+
+            <div style={{ position: 'relative' }}>
               <button
                 type="button"
                 className={`sub-nav-pill-btn ${isMyServeOpen ? 'active' : ''}`}
@@ -916,6 +930,7 @@ export default function Navbar({
                   ))}
                 </div>
               )}
+            </div>
             </div>
           </div>
         </nav>

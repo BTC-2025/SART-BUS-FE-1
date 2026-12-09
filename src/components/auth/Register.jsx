@@ -21,16 +21,25 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
   });
 
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    let nextVal = value;
+    if (name === 'mobileNumber') {
+      nextVal = value.replace(/\D/g, '').slice(0, 10);
+    } else if (name === 'panNumber') {
+      nextVal = value.toUpperCase().slice(0, role === 'secondary' ? 9 : 10);
+    }
+    setFormData(prev => ({ ...prev, [name]: nextVal }));
     if (error) setError('');
   };
 
-  const handleNextSubmit = (e) => {
+  const handleNextSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInfo('');
 
     // Field Validations based on chosen role / subtype
     if (role === 'secondary') {
@@ -47,8 +56,8 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
         setError('Please enter Email Username (e.g. saikumar)');
         return;
       }
-      if (!formData.panNumber.trim() || formData.panNumber.trim().length < 10) {
-        setError('Please enter a valid 10-character PAN Number (e.g. BGPJ7683H4)');
+      if (!formData.panNumber.trim() || formData.panNumber.trim().length !== 9) {
+        setError('Please enter a valid 9-character PAN Number');
         return;
       }
     } else if (commercialOption === 'sole') {
@@ -130,23 +139,49 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
       gstin: formData.gstin.trim() ? formData.gstin.trim().toUpperCase() : 'N/A'
     };
 
-    // Save to registered database and active session
-    let registeredUsers = [];
+    const apiBase =
+      typeof window !== 'undefined' && window.location.port === '3005'
+        ? '/AdminSart/api'
+        : 'http://localhost:3005/AdminSart/api';
+
+    setSubmitting(true);
     try {
-      const stored = localStorage.getItem('sart_registered_business_users');
-      if (stored) registeredUsers = JSON.parse(stored);
-    } catch (e) { }
-
-    registeredUsers = registeredUsers.filter(u => u.email !== fullEmail);
-    registeredUsers.push(newUser);
-
-    try {
-      localStorage.setItem('sart_registered_business_users', JSON.stringify(registeredUsers));
-      localStorage.setItem('sart_captain_session', JSON.stringify(newUser));
-    } catch (e) { }
-
-    // Transition directly into Business Home page
-    onRegisterSuccess(newUser);
+      const res = await fetch(`${apiBase}/business/register-pending`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountType: role,
+          businessType: newUser.accountRole,
+          firstName: formData.firstName.trim(),
+          lastName: formData.lastName.trim(),
+          fullName: resolvedName,
+          businessName: newUser.businessName,
+          phone: formData.mobileNumber.trim(),
+          email: fullEmail,
+          panNumber: newUser.panNumber,
+          gstin: newUser.gstin,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success) {
+        setError(data?.message || 'Registration failed. Please try again.');
+        return;
+      }
+      const msg =
+        data.message ||
+        'Registration submitted! Waiting for Admin verification & approval before accessing the Business Dashboard.';
+      setInfo(msg);
+      if (typeof window !== 'undefined') {
+        window.alert(msg);
+      }
+      setTimeout(() => {
+        if (onSwitchToLogin) onSwitchToLogin();
+      }, 1200);
+    } catch {
+      setError('Unable to reach Admin server on port 3005.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -172,6 +207,13 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
           <div className="b2auth-error-banner">
             <i className="fa-solid fa-circle-exclamation"></i>
             <span>{error}</span>
+          </div>
+        )}
+
+        {info && (
+          <div className="b2auth-info-banner">
+            <i className="fa-solid fa-circle-check"></i>
+            <span>{info}</span>
           </div>
         )}
 
@@ -254,18 +296,21 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
                 </div>
               </div>
 
-              {/* Row 2: Mobile Number */}
+              {/* Row 2: Mobile Number (+91 India, 10 digits) */}
               <div className="b2auth-field-group">
-                <input
-                  type="tel"
-                  name="mobileNumber"
-                  className="b2auth-input"
-                  placeholder="Mobile Number"
-                  value={formData.mobileNumber}
-                  onChange={handleChange}
-                  maxLength="10"
-                  required
-                />
+                <div className="b2auth-email-addon-group">
+                  <span className="b2auth-email-addon">+91</span>
+                  <input
+                    type="tel"
+                    name="mobileNumber"
+                    className="b2auth-email-input"
+                    placeholder="10-digit Mobile Number"
+                    value={formData.mobileNumber}
+                    onChange={handleChange}
+                    maxLength={10}
+                    required
+                  />
+                </div>
               </div>
 
               {/* Row 3: Email Username + @bnxmail.com suffix addon */}
@@ -284,15 +329,16 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
                 </div>
               </div>
 
-              {/* Row 4: PAN NUMBER */}
+              {/* Row 4: PAN NUMBER (9 characters for Secondary) */}
               <div className="b2auth-field-group">
                 <input
                   type="text"
                   name="panNumber"
                   className="b2auth-input"
-                  placeholder="PAN NUMBER"
+                  placeholder="PAN NUMBER (9 characters)"
                   value={formData.panNumber}
                   onChange={handleChange}
+                  maxLength={9}
                   maxLength="10"
                   style={{ textTransform: 'uppercase' }}
                   required

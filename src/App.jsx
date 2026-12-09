@@ -158,14 +158,24 @@ export default function App() {
       return (
         <Register
           onRegisterSuccess={handleRegisterSuccess}
-          onSwitchToLogin={() => setAuthView('login')}
+          onSwitchToLogin={() => {
+            setAuthView('login');
+            if (typeof window !== 'undefined') {
+              window.history.pushState({}, '', '/');
+            }
+          }}
         />
       );
     }
     return (
       <Login
         onLoginSuccess={handleLoginSuccess}
-        onSwitchToRegister={() => setAuthView('register')}
+        onSwitchToRegister={() => {
+          setAuthView('register');
+          if (typeof window !== 'undefined') {
+            window.history.pushState({}, '', '/CreatePartnerAccount');
+          }
+        }}
       />
     );
   }

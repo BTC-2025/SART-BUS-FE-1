@@ -3,66 +3,63 @@ import './Auth.css';
 
 export default function Login({ onLoginSuccess, onSwitchToRegister }) {
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
+  const [mobile, setMobile] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setInfo('');
 
     const trimmedEmail = email.trim().toLowerCase();
+    const cleanPhone = mobile.replace(/\D/g, '').slice(0, 10);
 
     if (!trimmedEmail) {
-      setError('Please enter your email address');
+      setError('Please enter your registered email address');
       return;
     }
 
-    if (!password) {
-      setError('Please enter your password');
+    if (cleanPhone.length !== 10) {
+      setError('Please enter your registered 10-digit mobile number');
       return;
     }
 
-    // Check user database in localStorage
-    let registeredUsers = [];
+    const apiBase =
+      typeof window !== 'undefined' && window.location.port === '3005'
+        ? '/AdminSart/api'
+        : 'http://localhost:3005/AdminSart/api';
+
+    setLoading(true);
     try {
-      const stored = localStorage.getItem('sart_registered_business_users');
-      if (stored) registeredUsers = JSON.parse(stored);
-    } catch (e) { }
-
-    const foundUser = registeredUsers.find(u => u.email.toLowerCase() === trimmedEmail);
-
-    if (foundUser) {
-      // Validate password if stored, or allow login
-      if (foundUser.password && foundUser.password !== password) {
-        setError('Incorrect password. Please try again.');
+      const res = await fetch(`${apiBase}/business/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmedEmail, phone: cleanPhone }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.success || !data?.user) {
+        setError(data?.message || 'Login failed. Please verify your email, mobile number, and Admin approval.');
         return;
       }
-      onLoginSuccess(foundUser);
-    } else {
-      // If user hasn't registered yet, create an account session or prompt
-      const displayName = trimmedEmail.split('@')[0];
-      const newUser = {
-        id: `SART-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: displayName.charAt(0).toUpperCase() + displayName.slice(1),
-        email: trimmedEmail,
-        password: password,
-        mobile: '+91 98765 43210',
-        city: 'Chennai',
-        role: 'Business Partner',
-        accountType: 'secondary',
-        businessType: 'Small Owners'
-      };
 
-      // Store into registered users list
-      registeredUsers.push(newUser);
       try {
-        localStorage.setItem('sart_registered_business_users', JSON.stringify(registeredUsers));
-      } catch (e) { }
+        localStorage.setItem('sart_business_token', data.token || '');
+        localStorage.setItem('sart_business_authorization', data.authorization || '');
+        localStorage.setItem('sart_captain_session', JSON.stringify(data.user));
+      } catch { }
 
-      onLoginSuccess(newUser);
+      setInfo('Verified! Entering Business Dashboard...');
+      onLoginSuccess({
+        ...data.user,
+        token: data.token,
+        authorization: data.authorization,
+      });
+    } catch {
+      setError('Unable to reach Admin verification server on port 3005.');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -118,37 +115,25 @@ export default function Login({ onLoginSuccess, onSwitchToRegister }) {
           </div>
 
           <div className="b2auth-field-group">
-            <label className="b2auth-label">Password:</label>
-            <div className="b2auth-input-wrapper">
+            <label className="b2auth-label">Mobile Number (+91):</label>
+            <div className="b2auth-email-addon-group">
+              <span className="b2auth-email-addon">+91</span>
               <input
-                type={showPassword ? 'text' : 'password'}
-                className="b2auth-input"
-                placeholder="Enter password"
-                value={password}
+                type="tel"
+                className="b2auth-email-input"
+                placeholder="Enter 10-digit mobile number"
+                value={mobile}
+                maxLength={10}
                 onChange={(e) => {
-                  setPassword(e.target.value);
+                  setMobile(e.target.value.replace(/\D/g, '').slice(0, 10));
                   if (error) setError('');
                 }}
               />
-              <button
-                type="button"
-                className="b2auth-toggle-pwd"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex="-1"
-              >
-                <i className={`fa-solid ${showPassword ? 'fa-eye-slash' : 'fa-eye'}`}></i>
-              </button>
             </div>
           </div>
 
-          <div className="b2auth-forgot-row">
-            <a href="#forgot" className="b2auth-forgot-link" onClick={(e) => { e.preventDefault(); setError('Password recovery link sent to registered email'); }}>
-              Forgot Password?
-            </a>
-          </div>
-
-          <button type="submit" className="b2auth-submit-btn">
-            Login
+          <button type="submit" className="b2auth-submit-btn" disabled={loading}>
+            {loading ? 'Verifying...' : 'Login'}
           </button>
 
           <div className="b2auth-card-footer">
