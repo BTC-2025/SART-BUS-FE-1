@@ -57,7 +57,18 @@ export default function ParkingSlot({
           if (raw) storedBookings = JSON.parse(raw);
         } catch (e) { }
 
-        const res = await fetch('http://localhost:5000/api/parking/spots');
+        let ownerQuery = '';
+        try {
+          const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user');
+          if (rawUser) {
+            const u = JSON.parse(rawUser);
+            const uid = u._id || u.id;
+            const uphone = u.phone || u.mobile;
+            if (uid) ownerQuery = `?businessId=${encodeURIComponent(uid)}`;
+            else if (uphone) ownerQuery = `?ownerPhone=${encodeURIComponent(uphone)}`;
+          }
+        } catch { }
+        const res = await fetch(`http://localhost:5000/api/parking/spots${ownerQuery}`);
         if (res.ok) {
           const json = await res.json();
           if (json.success && Array.isArray(json.data)) {
@@ -285,6 +296,16 @@ export default function ParkingSlot({
         bookingMode: data.bookingMode || 'Instant Booking',
         cancellationPolicy: data.cancellationPolicy || 'Free up to 1 hr before'
       };
+
+      try {
+        const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user');
+        if (rawUser) {
+          const u = JSON.parse(rawUser);
+          spotPayload.businessId = u._id || u.id || undefined;
+          spotPayload.ownerPhone = u.phone || u.mobile || undefined;
+          spotPayload.ownerName = u.name || u.businessName || undefined;
+        }
+      } catch { }
 
       Promise.allSettled([
         fetch('http://localhost:5000/api/parking/spots', {

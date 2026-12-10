@@ -50,8 +50,21 @@ export default function HireDrivers({
     let isConnected = false;
 
     // Dedicated Drivers API endpoints (port 5000 and port 3005)
+    let ownerQuery = '';
+    try {
+      const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        const uid = u._id || u.id;
+        const uphone = u.phone || u.mobile;
+        if (uid) ownerQuery = `?businessId=${encodeURIComponent(uid)}`;
+        else if (uphone) ownerQuery = `?ownerPhone=${encodeURIComponent(uphone)}`;
+      }
+    } catch { }
     const apiEndpoints = [
+      `http://localhost:5000/api/drivers${ownerQuery}`,
       'http://localhost:5000/api/drivers',
+      `http://localhost:3005/api/drivers${ownerQuery}`,
       'http://localhost:3005/api/drivers'
     ];
 
@@ -63,7 +76,7 @@ export default function HireDrivers({
         });
         if (res.ok) {
           const data = await res.json();
-          if (data && Array.isArray(data.drivers) && data.drivers.length > 0) {
+          if (data && Array.isArray(data.drivers)) {
             isConnected = true;
             driverList = data.drivers;
             try {
@@ -207,6 +220,16 @@ export default function HireDrivers({
         panNumber: driverData.panNumber || '',
         emergencyContact: driverData.emergencyContact || ''
       };
+
+      try {
+        const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user');
+        if (rawUser) {
+          const u = JSON.parse(rawUser);
+          payload.businessId = u._id || u.id || undefined;
+          payload.ownerPhone = u.phone || u.mobile || undefined;
+          payload.ownerName = u.name || u.businessName || undefined;
+        }
+      } catch { }
 
       // Save strictly to Drivers API (port 5000 and port 3005) via POST and PUT if id exists
       const isExisting = Boolean(driverData.id && fleets.some(f => f.id === driverData.id));

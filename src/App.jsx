@@ -33,7 +33,7 @@ export default function App() {
     return null;
   });
 
-  const [authView, setAuthView] = useState('register'); // Default to 'register' (Create Partner Account screen)
+  const [authView, setAuthView] = useState('login'); // Default to 'login' (Sign in screen)
 
   const [activeSideModal, setActiveSideModal] = useState(null);
 

@@ -42,7 +42,18 @@ export default function RentalVehiclesIndex({
   const fetchFleetFromApi = async () => {
     setIsLoading(true);
     try {
-      let res = await fetch('http://localhost:5000/api/rental/vehicles').catch(() => null);
+      let ownerQuery = '';
+      try {
+        const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user');
+        if (rawUser) {
+          const u = JSON.parse(rawUser);
+          const uid = u._id || u.id;
+          const uphone = u.phone || u.mobile;
+          if (uid) ownerQuery = `?partnerId=${encodeURIComponent(uid)}`;
+          else if (uphone) ownerQuery = `?ownerPhone=${encodeURIComponent(uphone)}`;
+        }
+      } catch { }
+      let res = await fetch(`http://localhost:5000/api/rental/vehicles${ownerQuery}`).catch(() => null);
       if (res && res.ok) {
         const json = await res.json();
         if (json && json.success && Array.isArray(json.data)) {
@@ -209,6 +220,17 @@ export default function RentalVehiclesIndex({
     } catch (e) { }
 
     // Persistent API call
+    try {
+      const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        formatted.partnerId = u._id || u.id || formatted.partnerId;
+        formatted.businessId = u._id || u.id || undefined;
+        formatted.ownerPhone = u.phone || u.mobile || formatted.ownerPhone;
+        formatted.ownerName = u.name || u.businessName || formatted.ownerName;
+      }
+    } catch (e) { }
+
     try {
       let res = await fetch('http://localhost:5000/api/rental/vehicles', {
         method: 'POST',

@@ -59,10 +59,23 @@ export default function Carrier({ partnerDetails, onNavigate = () => { }, urlSub
       const { bookings: activeBookings, statusOverrides } = await fetchAllActiveBookings();
       const deletedIds = JSON.parse(localStorage.getItem('sart_deleted_carrier_ids') || '[]');
 
-      // 2. Fetch fleet vehicles from backend
+      // 2. Fetch fleet vehicles from backend scoped to logged-in business user
+      let ownerQuery = '';
+      try {
+        const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user') || localStorage.getItem('user');
+        if (rawUser) {
+          const u = JSON.parse(rawUser);
+          const uid = u._id || u.id;
+          const uphone = u.phone || u.mobile;
+          if (uid) ownerQuery = `?businessId=${encodeURIComponent(uid)}`;
+          else if (uphone) ownerQuery = `?ownerPhone=${encodeURIComponent(uphone)}`;
+        }
+      } catch {
+        // ignore
+      }
       const carrierEndpoints = [
-        'http://localhost:5000/api/carriers',
-        'http://localhost:3005/api/carriers'
+        `http://localhost:5000/api/carriers${ownerQuery}`,
+        `http://localhost:3005/api/carriers${ownerQuery}`
       ];
       let remoteVehicles: any[] = [];
       for (const cUrl of carrierEndpoints) {

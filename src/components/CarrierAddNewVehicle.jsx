@@ -502,17 +502,33 @@ export default function CarrierAddNewVehicle({
     }
 
     // Persist to Backend API across both ports
+    let vehiclePayload = { ...newVehicle };
+    try {
+      const rawUser = localStorage.getItem('sart_captain_session') || localStorage.getItem('sart_business_user') || localStorage.getItem('user');
+      if (rawUser) {
+        const u = JSON.parse(rawUser);
+        vehiclePayload = {
+          ...newVehicle,
+          businessId: u._id || u.id || undefined,
+          ownerPhone: u.phone || u.mobile || undefined,
+          ownerName: u.name || u.businessName || undefined,
+        };
+      }
+    } catch {
+      // ignore
+    }
+
     try {
       await Promise.allSettled([
         fetch('http://localhost:3005/api/carriers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newVehicle)
+          body: JSON.stringify(vehiclePayload)
         }),
         fetch('http://localhost:5000/api/carriers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newVehicle)
+          body: JSON.stringify(vehiclePayload)
         })
       ]);
     } catch (apiErr) {

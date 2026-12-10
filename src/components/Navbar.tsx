@@ -704,7 +704,9 @@ export default function Navbar({
                 </div>
 
                 <div style={{ display: 'inline-block', background: '#eff6ff', color: '#1d4ed8', fontSize: '10.5px', fontWeight: 800, padding: '2px 10px', borderRadius: '12px', marginBottom: '8px', border: '1px solid #bfdbfe', letterSpacing: '0.05em' }}>
-                  BUSINESS
+                  {String(partnerDetails?.role || partnerDetails?.category || partnerDetails?.businessCategory || partnerDetails?.accountType || 'primary').toLowerCase().includes('secondary')
+                    ? 'SECONDARY BUSINESS'
+                    : 'PRIMARY BUSINESS'}
                 </div>
 
                 <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#1e293b' }}>

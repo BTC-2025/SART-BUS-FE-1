@@ -3,6 +3,8 @@ import './Auth.css';
 
 export default function Login({ onLoginSuccess, onSwitchToRegister }) {
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [mobile, setMobile] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -132,6 +134,19 @@ export default function Login({ onLoginSuccess, onSwitchToRegister }) {
             </div>
           </div>
 
+          <div style={{ textAlign: 'center', margin: '8px 0 12px' }}>
+            <a
+              href="#saved-account"
+              onClick={(e) => {
+                e.preventDefault();
+                setInfo('Select a saved account or enter your email and password.');
+              }}
+              style={{ fontSize: '14px', fontWeight: 600, color: '#2563eb', textDecoration: 'none' }}
+            >
+              Sign in with a saved account
+            </a>
+          </div>
+
           <button type="submit" className="b2auth-submit-btn" disabled={loading}>
             {loading ? 'Verifying...' : 'Login'}
           </button>
@@ -141,6 +156,7 @@ export default function Login({ onLoginSuccess, onSwitchToRegister }) {
               <a href="#help">Help</a>
               <a href="#privacy">Privacy</a>
               <a href="#terms">Terms</a>
+              <a href="#report">Report Issue</a>
             </div>
             <a
               href="#create"

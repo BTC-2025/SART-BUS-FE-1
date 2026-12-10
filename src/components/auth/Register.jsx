@@ -541,17 +541,17 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
             </>
           )}
 
-          {/* Action Row: Back & Next → Buttons (Images 1, 2, 3) */}
+          {/* Action Row: Submit & Login Buttons */}
           <div className="b2auth-btn-row">
             <button
               type="button"
               className="b2auth-btn-back"
               onClick={onSwitchToLogin}
             >
-              Back
+              Login
             </button>
             <button type="submit" className="b2auth-btn-next">
-              Next &rarr;
+              Submit
             </button>
           </div>
         </form>
