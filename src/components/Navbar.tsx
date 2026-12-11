@@ -38,10 +38,30 @@ export default function Navbar({
   const [notifications, setNotifications] = useState<any[]>([]);
   const [unreadCount, setUnreadCount] = useState<number>(0);
 
+  const getReadKeys = (): Set<string> => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('sart_read_notif_keys') || '[]');
+      return new Set(Array.isArray(raw) ? raw : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  const addReadKeys = (keys: string[]) => {
+    try {
+      const existing = getReadKeys();
+      keys.forEach((k) => {
+        if (k) existing.add(String(k));
+      });
+      localStorage.setItem('sart_read_notif_keys', JSON.stringify(Array.from(existing)));
+    } catch { /* ignore */ }
+  };
+
   // Fetch real-time notifications from Backend API (Port 5000 and Port 3005)
   const fetchNotifications = async () => {
     const combined: any[] = [];
     const seenIds = new Set<string>();
+    const readKeys = getReadKeys();
 
     const endpoints = [
       'http://localhost:5000/api/business/notifications',
@@ -56,6 +76,9 @@ export default function Navbar({
           const list = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
           for (const item of list) {
             const key = item.bookingId || item.id;
+            if (item.read || (item.id && readKeys.has(item.id)) || (key && readKeys.has(key))) {
+              continue;
+            }
             if (key && !seenIds.has(key)) {
               seenIds.add(key);
               combined.push(item);
@@ -71,6 +94,9 @@ export default function Navbar({
       if (Array.isArray(storedBookings)) {
         for (const b of storedBookings) {
           const key = b.bookingId || b.id;
+          if (b.read || (b.id && readKeys.has(b.id)) || (key && readKeys.has(key))) {
+            continue;
+          }
           if (key && !seenIds.has(key)) {
             seenIds.add(key);
             combined.push(b);
@@ -125,6 +151,9 @@ export default function Navbar({
 
       setNotifications(mapped);
       setUnreadCount(mapped.filter((n: any) => !n.read).length);
+    } else {
+      setNotifications([]);
+      setUnreadCount(0);
     }
   };
 
@@ -134,15 +163,35 @@ export default function Navbar({
     return () => clearInterval(interval);
   }, []);
 
+  const handleMarkOneAsRead = async (notif: any) => {
+    const keysToDismiss = [notif?.id, notif?.bookingId].filter(Boolean);
+    addReadKeys(keysToDismiss);
+    setNotifications((prev) => {
+      const next = prev.filter((n) => n.id !== notif.id && n.bookingId !== notif.bookingId);
+      setUnreadCount(next.length);
+      return next;
+    });
+    try {
+      if (notif?.id) {
+        await fetch(`http://localhost:5000/api/business/notifications/${encodeURIComponent(notif.id)}/read`, {
+          method: 'PATCH',
+        }).catch(() => null);
+      }
+    } catch (e) { }
+  };
+
   const handleMarkAllAsRead = async () => {
+    const allKeys = notifications.flatMap((n) => [n?.id, n?.bookingId].filter(Boolean));
+    addReadKeys(allKeys);
+    setNotifications([]);
+    setUnreadCount(0);
     try {
       await Promise.allSettled([
         fetch('http://localhost:5000/api/business/notifications/mark-all-read', { method: 'PATCH' }),
+        fetch('http://localhost:5000/api/business/notifications', { method: 'DELETE' }),
         fetch('http://localhost:3005/api/business/notifications', { method: 'PATCH' })
       ]);
     } catch (e) { }
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    setUnreadCount(0);
   };
 
   // Close profile dropdown, notifications & search when clicking outside
@@ -611,6 +660,7 @@ export default function Navbar({
                             <button
                               type="button"
                               onClick={() => {
+                                handleMarkOneAsRead(notif);
                                 setIsNotifDropdownOpen(false);
                                 if (notif.type === 'carrier_booking') {
                                   onNavigate('carriers', notif.vehicleName);

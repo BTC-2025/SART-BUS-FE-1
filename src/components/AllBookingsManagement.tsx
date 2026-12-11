@@ -1,6 +1,37 @@
 import React, { useState } from 'react';
+import { io as socketIO } from 'socket.io-client';
 import './AllBookingsManagement.css';
 import './MotorsMarketplace.css';
+
+const SERVICE_LABEL_MAP: Record<string, string> = {
+  RENTAL: 'Vehicle Rental',
+  DRIVER_HIRE: 'Driver Hiring',
+  CARRIER: 'Cargo Dispatch',
+  PARKING: 'Parking Bay',
+  VEHICLE_BUY: 'Spare Part Order',
+  RIDE: 'Ride Booking',
+};
+
+function mapUnifiedOrderToBookingCard(o: any) {
+  return {
+    id: o.orderNumber || o.id,
+    rawOrderId: o.id,
+    service: SERVICE_LABEL_MAP[o.serviceType] || o.serviceType || 'Booking',
+    item: o.summaryLine || 'Service Booking',
+    customer: o.customerName || 'Customer',
+    phone: o.customerPhone || '',
+    pickup: o.serviceDetails?.pickupLocation || '—',
+    drop: o.serviceDetails?.dropLocation || '—',
+    date: o.createdAt ? new Date(o.createdAt).toLocaleString() : 'Just now',
+    duration: o.serviceDetails?.durationPlan || o.paymentMethod || 'Standard',
+    amount: `₹${Number(o.totalAmount || 0).toLocaleString('en-IN')}`,
+    deposit: o.paymentMethod || 'Online',
+    assigned: o.businessName || 'SART Partner',
+    status: o.status || 'CONFIRMED',
+    statusColor: '#2563eb',
+    rawItem: o,
+  };
+}
 
 const DEFAULT_BOOKINGS = [
   {
@@ -145,11 +176,65 @@ export default function AllBookingsManagement({ partnerDetails }) {
 
     loadLiveBookings();
     const interval = setInterval(loadLiveBookings, 5000);
+
+    const partnerId = partnerDetails?.id || partnerDetails?._id || '';
+    const loadUnified = async () => {
+      try {
+        const qs = partnerId
+          ? `?role=BUSINESS&businessId=${encodeURIComponent(partnerId)}`
+          : '';
+        const res = await fetch(`http://localhost:5000/api/orders/manage${qs}`).catch(() => null);
+        if (res && res.ok && isMounted) {
+          const json = await res.json();
+          if (Array.isArray(json.orders)) {
+            const mapped = json.orders.map(mapUnifiedOrderToBookingCard);
+            setBookings((prev) => {
+              const ids = new Set(mapped.map((m: any) => m.id));
+              return [...mapped, ...prev.filter((p: any) => !ids.has(p.id))];
+            });
+          }
+        }
+      } catch {
+        /* silent */
+      }
+    };
+    loadUnified();
+
+    const socket = socketIO('http://localhost:5000', {
+      transports: ['websocket', 'polling'],
+    });
+    socket.on('connect', () => {
+      socket.emit('join_portal_room', { role: 'BUSINESS', businessId: partnerId || 'platform' });
+    });
+    socket.on('order:created', (newOrder: any) => {
+      if (!newOrder || !isMounted) return;
+      if (partnerId && newOrder.businessId && newOrder.businessId !== partnerId) return;
+      const card = mapUnifiedOrderToBookingCard(newOrder);
+      setBookings((prev) => (prev.some((b: any) => b.id === card.id) ? prev : [card, ...prev]));
+    });
+    socket.on('order:updated', (updatedOrder: any) => {
+      if (!updatedOrder || !isMounted) return;
+      setBookings((prev) =>
+        prev.map((b: any) =>
+          b.id === updatedOrder.orderNumber || b.rawOrderId === updatedOrder.id
+            ? { ...b, status: updatedOrder.status }
+            : b,
+        ),
+      );
+    });
+    socket.on('order:deleted', (payload: any) => {
+      if (!payload?.id || !isMounted) return;
+      setBookings((prev) =>
+        prev.filter((b: any) => b.id !== payload.id && b.rawOrderId !== payload.id),
+      );
+    });
+
     return () => {
       isMounted = false;
       clearInterval(interval);
+      socket.disconnect();
     };
-  }, []);
+  }, [partnerDetails]);
 
   const filtered = bookings.filter((b) => {
     if (selectedService !== 'ALL' && b.service !== selectedService) return false;
@@ -167,8 +252,15 @@ export default function AllBookingsManagement({ partnerDetails }) {
   });
 
   const handleStatusUpdate = async (id, newStatus) => {
+    const target = bookings.find((b) => b.id === id);
     setBookings(bookings.map((b) => (b.id === id ? { ...b, status: newStatus } : b)));
     try {
+      const orderId = target?.rawOrderId || id;
+      await fetch(`http://localhost:5000/api/orders/${encodeURIComponent(orderId)}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      }).catch(() => null);
       await fetch(`http://localhost:5000/api/rental/bookings/${id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
