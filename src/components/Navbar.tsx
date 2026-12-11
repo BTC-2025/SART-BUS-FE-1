@@ -6,7 +6,7 @@ interface NavbarProps {
   onOpenProfile?: () => void;
   onOpenLocationModal?: () => void;
   activeTab?: string;
-  onNavigate?: (tab: string) => void;
+  onNavigate?: (tab: string, vehicleName?: string) => void;
   onLogout?: () => void;
   isSideToolOpen?: boolean;
   onToggleSideTool?: () => void;
@@ -18,7 +18,7 @@ export default function Navbar({
   onOpenProfile,
   onOpenLocationModal,
   activeTab = 'home',
-  onNavigate = (_tab?: string) => { },
+  onNavigate = (_tab?: string, _vehicleName?: string) => { },
   onLogout = () => { },
   isSideToolOpen = true,
   onToggleSideTool = () => { },
@@ -124,10 +124,10 @@ export default function Navbar({
         const title = b.title || (isDriver
           ? `${b.customerName || 'Customer'} booked Captain: ${b.vehicleName || b.driverName || 'Driver'}`
           : isCarrier
-          ? `${b.customerName || 'Customer'} booked ${b.vehicleName || 'Carrier Vehicle'}`
-          : isParking
-          ? `${b.customerName || 'Customer'} reserved parking at ${b.vehicleName || 'Yard'}`
-          : `${b.customerName || 'Customer'} booked a ${category} (${b.vehicleName || 'Vehicle'})`);
+            ? `${b.customerName || 'Customer'} booked ${b.vehicleName || 'Carrier Vehicle'}`
+            : isParking
+              ? `${b.customerName || 'Customer'} reserved parking at ${b.vehicleName || 'Yard'}`
+              : `${b.customerName || 'Customer'} booked a ${category} (${b.vehicleName || 'Vehicle'})`);
 
         return {
           id: b.id || `notif-${idx}`,
@@ -902,87 +902,84 @@ export default function Navbar({
                 <span>Help &amp; Support</span>
               </button>
 
-            <div style={{ position: 'relative' }}>
-              <button
-                type="button"
-                className={`sub-nav-pill-btn ${isMyServeOpen ? 'active' : ''}`}
-                onClick={() => setIsMyServeOpen((prev) => !prev)}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
-              >
-                <i className="fa-solid fa-briefcase"></i>
-                <span>My Serve</span>
-                <i
-                  className={`fa-solid ${isMyServeOpen ? 'fa-chevron-up' : 'fa-chevron-down'}`}
-                  style={{ fontSize: '11px', marginLeft: '2px' }}
-                ></i>
-              </button>
-
-              {isMyServeOpen && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 'calc(100% + 8px)',
-                    right: 0,
-                    minWidth: '250px',
-                    background: '#ffffff',
-                    border: '1px solid #e2e8f0',
-                    borderRadius: '14px',
-                    boxShadow: '0 12px 30px rgba(15, 23, 42, 0.14)',
-                    padding: '6px',
-                    zIndex: 1200,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '2px'
-                  }}
+              <div style={{ position: 'relative' }}>
+                <button
+                  type="button"
+                  className={`sub-nav-pill-btn ${isMyServeOpen ? 'active' : ''}`}
+                  onClick={() => setIsMyServeOpen((prev) => !prev)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}
                 >
-                  {[
-                    { label: 'Buy / Sell Vehicle', icon: 'fa-car-side', href: '/store/Buy&Sell' },
-                    { label: 'Spare Parts & Accessories', icon: 'fa-gears', href: '/SpareParts&Accessories' },
-                    { label: 'Mechanic & Service', icon: 'fa-wrench', href: '/store/Mechanic&Service' },
-                    { label: '24/7 Roadside Assistance', icon: 'fa-truck-medical', badge: 'SOS', href: '/store/RoadsideAssistance' },
-                    { label: 'Compare Vehicles', icon: 'fa-code-compare', href: '/store/CompareVehicles' },
-                    { label: 'EV & Fuel', icon: 'fa-charging-station', href: '/store/EV&Fuel' }
-                  ].map((item) => (
-                    <a
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setIsMyServeOpen(false)}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        gap: '10px',
-                        padding: '10px 12px',
-                        borderRadius: '10px',
-                        textDecoration: 'none',
-                        color: '#0f172a',
-                        fontSize: '13px',
-                        fontWeight: 600
-                      }}
-                    >
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
-                        <i className={`fa-solid ${item.icon}`} style={{ color: '#ef4444', width: '16px', textAlign: 'center' }}></i>
-                        <span>{item.label}</span>
-                      </span>
-                      {item.badge && (
-                        <span
-                          style={{
-                            fontSize: '10px',
-                            fontWeight: 800,
-                            padding: '2px 7px',
-                            borderRadius: '999px',
-                            background: '#ef4444',
-                            color: '#ffffff'
-                          }}
-                        >
-                          {item.badge}
+                  <i className="fa-solid fa-briefcase"></i>
+                  <span>My Serve</span>
+                  <i
+                    className={`fa-solid ${isMyServeOpen ? 'fa-chevron-up' : 'fa-chevron-down'}`}
+                    style={{ fontSize: '11px', marginLeft: '2px' }}
+                  ></i>
+                </button>
+
+                {isMyServeOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 8px)',
+                      right: 0,
+                      minWidth: '250px',
+                      background: '#ffffff',
+                      border: '1px solid #e2e8f0',
+                      borderRadius: '14px',
+                      boxShadow: '0 12px 30px rgba(15, 23, 42, 0.14)',
+                      padding: '6px',
+                      zIndex: 1200,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '2px'
+                    }}
+                  >
+                    {([
+                      { label: ' New Vehicle', icon: 'fa-car-side', href: '/NewVehicles' },
+                      { label: 'Spare Parts', icon: 'fa-gears', href: '/SpareParts&Accessories' },
+                      { label: 'EV & Fuel', icon: 'fa-charging-station', href: '/store/EV&Fuel' }
+                    ] as Array<{ label: string; icon: string; href: string; badge?: string }>).map((item) => (
+                      <a
+                        key={item.label}
+                        href={item.href}
+                        onClick={() => setIsMyServeOpen(false)}
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: '10px',
+                          padding: '10px 12px',
+                          borderRadius: '10px',
+                          textDecoration: 'none',
+                          color: '#0f172a',
+                          fontSize: '13px',
+                          fontWeight: 600
+                        }}
+                      >
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '9px' }}>
+                          <i className={`fa-solid ${item.icon}`} style={{ color: '#ef4444', width: '16px', textAlign: 'center' }}></i>
+                          <span>{item.label}</span>
                         </span>
-                      )}
-                    </a>
-                  ))}
-                </div>
-              )}
-            </div>
+                        {item.badge && (
+                          <span
+                            style={{
+                              fontSize: '10px',
+                              fontWeight: 800,
+                              padding: '2px 7px',
+                              borderRadius: '999px',
+                              background: '#ef4444',
+                              color: '#ffffff'
+                            }}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </nav>
