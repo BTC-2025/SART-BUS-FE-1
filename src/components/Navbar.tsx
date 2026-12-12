@@ -6,7 +6,7 @@ interface NavbarProps {
   onOpenProfile?: () => void;
   onOpenLocationModal?: () => void;
   activeTab?: string;
-  onNavigate?: (tab: string, vehicleName?: string) => void;
+  onNavigate?: (tab: string) => void;
   onLogout?: () => void;
   isSideToolOpen?: boolean;
   onToggleSideTool?: () => void;
@@ -18,7 +18,7 @@ export default function Navbar({
   onOpenProfile,
   onOpenLocationModal,
   activeTab = 'home',
-  onNavigate = (_tab?: string, _vehicleName?: string) => { },
+  onNavigate = (_tab?: string) => { },
   onLogout = () => { },
   isSideToolOpen = true,
   onToggleSideTool = () => { },
@@ -935,11 +935,11 @@ export default function Navbar({
                       gap: '2px'
                     }}
                   >
-                    {([
+                    {[
                       { label: ' New Vehicle', icon: 'fa-car-side', href: '/NewVehicles' },
                       { label: 'Spare Parts', icon: 'fa-gears', href: '/SpareParts&Accessories' },
                       { label: 'EV & Fuel', icon: 'fa-charging-station', href: '/store/EV&Fuel' }
-                    ] as Array<{ label: string; icon: string; href: string; badge?: string }>).map((item) => (
+                    ].map((item) => (
                       <a
                         key={item.label}
                         href={item.href}

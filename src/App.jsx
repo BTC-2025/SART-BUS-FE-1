@@ -9,6 +9,7 @@ import Carrier from './components/Carrier';
 import HireDrivers from './components/HireDrivers';
 import ParkingSlot from './components/ParkingSlot';
 import SpareParts from './components/SpareParts';
+import NewVehicles from './components/NewVehicles';
 import EnableLocationModal from './components/EnableLocationModal';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
@@ -44,6 +45,17 @@ export default function App() {
     if (path.includes('spareparts')) {
       return { tab: 'spareparts', vehicleSlug: null };
     }
+    if (path.includes('newvehicles')) {
+      let sub = 'category';
+      if (path.includes('createproduct')) sub = 'createproduct';
+      else if (path.includes('createsub-category')) sub = 'createsubcategory';
+      else if (path.includes('createcategory')) sub = 'createcategory';
+      else if (path.includes('products')) sub = 'products';
+      else if (path.includes('sub-category')) sub = 'subcategory';
+      else if (path.includes('reviews')) sub = 'reviews';
+      else if (path.includes('orders')) sub = 'orders';
+      return { tab: 'newvehicles', vehicleSlug: sub };
+    }
     if (path.startsWith('/rentals/')) {
       const vehicleSlug = path.replace('/rentals/', '').replace(/\/$/, '');
       return { tab: 'rentals', vehicleSlug: decodeURIComponent(vehicleSlug) };
@@ -53,7 +65,7 @@ export default function App() {
       try {
         carrierSub = decodeURIComponent(decodeURIComponent(carrierSub));
       } catch {
-        try { carrierSub = decodeURIComponent(carrierSub); } catch {}
+        try { carrierSub = decodeURIComponent(carrierSub); } catch { }
       }
       return { tab: 'carriers', vehicleSlug: carrierSub };
     }
@@ -234,6 +246,8 @@ export default function App() {
 
       case 'spareparts':
         return <SpareParts partnerDetails={partnerDetails} />;
+      case 'newvehicles':
+        return <NewVehicles initialSubTab={currentVehicleSlug || 'category'} />;
 
       case 'branches':
       case 'managebranches':
