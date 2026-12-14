@@ -16,6 +16,7 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
     businessName: '',
     mobileNumber: '',
     emailUsername: '',
+    password: '',
     panNumber: '',
     gstin: ''
   });
@@ -54,6 +55,10 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
       }
       if (!formData.emailUsername.trim()) {
         setError('Please enter Email Username (e.g. saikumar)');
+        return;
+      }
+      if (!formData.password || formData.password.length < 4) {
+        setError('Please set a Password (at least 4 characters)');
         return;
       }
       if (!formData.panNumber.trim() || formData.panNumber.trim().length !== 9) {
@@ -110,6 +115,11 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
       }
     }
 
+    if (!formData.password || formData.password.length < 4) {
+      setError('Please set a Password (at least 4 characters)');
+      return;
+    }
+
     // Build the resolved display name
     let resolvedName = '';
     if (role === 'secondary') {
@@ -158,6 +168,7 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
           businessName: newUser.businessName,
           phone: formData.mobileNumber.trim(),
           email: fullEmail,
+          password: formData.password,
           panNumber: newUser.panNumber,
           gstin: newUser.gstin,
         }),
@@ -329,6 +340,19 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
                 </div>
               </div>
 
+              {/* Password */}
+              <div className="b2auth-field-group">
+                <input
+                  type="password"
+                  name="password"
+                  className="b2auth-input"
+                  placeholder="Set Password (min 4 characters)"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
               {/* Row 4: PAN NUMBER (9 characters for Secondary) */}
               <div className="b2auth-field-group">
                 <input
@@ -419,6 +443,19 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
                 </div>
               </div>
 
+              {/* Password */}
+              <div className="b2auth-field-group">
+                <input
+                  type="password"
+                  name="password"
+                  className="b2auth-input"
+                  placeholder="Set Password (min 4 characters)"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+
               {/* Row 5: PAN NUMBER */}
               <div className="b2auth-field-group">
                 <input
@@ -507,6 +544,19 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
                   />
                   <span className="b2auth-email-addon">@bnxmail.com</span>
                 </div>
+              </div>
+
+              {/* Password */}
+              <div className="b2auth-field-group">
+                <input
+                  type="password"
+                  name="password"
+                  className="b2auth-input"
+                  placeholder="Set Password (min 4 characters)"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                />
               </div>
 
               {/* Row 5: COMPANY PAN NUMBER */}

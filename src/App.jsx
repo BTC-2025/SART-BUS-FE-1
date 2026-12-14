@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import './App.css';
 import './components/rentalVehicles/rentalVehicles.css';
 import Navbar from './components/Navbar';
 import BusinessSidebar from './components/BusinessSidebar';
@@ -10,6 +11,7 @@ import HireDrivers from './components/HireDrivers';
 import ParkingSlot from './components/ParkingSlot';
 import SpareParts from './components/SpareParts';
 import NewVehicles from './components/NewVehicles';
+import ManageAccountView from './components/ManageAccountView';
 import EnableLocationModal from './components/EnableLocationModal';
 import Login from './components/auth/Login';
 import Register from './components/auth/Register';
@@ -44,6 +46,9 @@ export default function App() {
     const path = window.location.pathname.toLowerCase();
     if (path.includes('spareparts')) {
       return { tab: 'spareparts', vehicleSlug: null };
+    }
+    if (path.includes('manageyouraccount')) {
+      return { tab: 'manageaccount', vehicleSlug: null };
     }
     if (path.includes('newvehicles')) {
       let sub = 'category';
@@ -248,6 +253,8 @@ export default function App() {
         return <SpareParts partnerDetails={partnerDetails} />;
       case 'newvehicles':
         return <NewVehicles initialSubTab={currentVehicleSlug || 'category'} />;
+      case 'manageaccount':
+        return <ManageAccountView partnerDetails={partnerDetails} />;
 
       case 'branches':
       case 'managebranches':

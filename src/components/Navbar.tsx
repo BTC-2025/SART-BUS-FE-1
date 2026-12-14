@@ -663,7 +663,7 @@ export default function Navbar({
                                 handleMarkOneAsRead(notif);
                                 setIsNotifDropdownOpen(false);
                                 if (notif.type === 'carrier_booking') {
-                                  onNavigate('carriers', notif.vehicleName);
+                                  onNavigate('carriers');
                                 } else if (notif.type === 'driver_booking') {
                                   onNavigate('home');
                                   window.dispatchEvent(new CustomEvent('filter_dashboard_vertical', { detail: 'Drivers' }));
@@ -770,8 +770,8 @@ export default function Navbar({
                   type="button"
                   onClick={() => {
                     setIsProfileDropdownOpen(false);
-                    if (onOpenProfile) onOpenProfile();
-                    else onNavigate('settings');
+                    window.history.pushState({}, '', '/Manageyouraccount');
+                    window.dispatchEvent(new PopStateEvent('popstate'));
                   }}
                   style={{ background: 'transparent', border: '1px solid #cbd5e1', color: '#0f172a', borderRadius: '24px', padding: '8px 18px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}
                 >
@@ -929,7 +929,6 @@ export default function Navbar({
                       borderRadius: '14px',
                       boxShadow: '0 12px 30px rgba(15, 23, 42, 0.14)',
                       padding: '6px',
-                      zIndex: 1200,
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '2px'
@@ -961,7 +960,7 @@ export default function Navbar({
                           <i className={`fa-solid ${item.icon}`} style={{ color: '#ef4444', width: '16px', textAlign: 'center' }}></i>
                           <span>{item.label}</span>
                         </span>
-                        {item.badge && (
+                        {(item as { badge?: string }).badge && (
                           <span
                             style={{
                               fontSize: '10px',
@@ -972,7 +971,7 @@ export default function Navbar({
                               color: '#ffffff'
                             }}
                           >
-                            {item.badge}
+                            {(item as { badge?: string }).badge}
                           </span>
                         )}
                       </a>

@@ -20,15 +20,17 @@ const apiReq = async (path, opts = {}) => {
   return { data };
 };
 
-const getCategories = () => apiReq('category/all');
-const createCategory = (data) => apiReq('category/create', { method: 'POST', body: JSON.stringify(data) });
+import { businessApi } from '../lib/businessApi';
+
+const getCategories = () => businessApi.get('/vehicles-catalog/categories').then((r) => ({ data: r.data?.categories || [] }));
+const createCategory = (data) => businessApi.post('/vehicles-catalog/categories', data);
 const updateCategory = (data) => {
   const { _id, id, ...rest } = data || {};
-  return apiReq(`category/update/${_id || id}`, { method: 'PUT', body: JSON.stringify(rest) });
+  return businessApi.put(`/vehicles-catalog/categories/${_id || id}`, rest);
 };
-const deleteCategory = (_id) => apiReq(`category/delete/${_id}`, { method: 'DELETE' });
-const uploadImage = (formData) => apiReq('upload', { method: 'POST', body: formData });
-const toast = { success: (m) => window.alert(m), error: (m) => window.alert(m) };
+const deleteCategory = (_id) => businessApi.delete(`/vehicles-catalog/categories/${_id}`);
+const uploadImage = (formData) => businessApi.post('/vehicles-catalog/upload', formData);
+const toast = { success: () => {}, error: () => {} };
 const useNavigate = () => (p) => {
   if (typeof window !== 'undefined') {
     window.history.pushState({}, '', p);
@@ -44,9 +46,6 @@ const VEHICLE_TYPES = [
   'Trucks / Lorries',
   'Commercial Vans',
   '3-Wheelers',
-  'JCB',
-  'Agri Tractors',
-  'Cranes & Forklifts',
   'Electric',
 ];
 
@@ -216,13 +215,17 @@ export function CategoryCreate() {
     if (!file) return;
     setImgLoading(true);
     try {
-      const fd = new FormData(); fd.append('file', file);
-      const { data } = await uploadImage(fd);
-      setForm(f => ({ ...f, image: data.imageUrl }));
-      setPreview(data.imageUrl);
-      toast.success('Image uploaded!');
-    } catch { toast.error('Image upload failed.'); }
-    finally { setImgLoading(false); }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        setForm(f => ({ ...f, image: dataUrl }));
+        setPreview(dataUrl);
+        setImgLoading(false);
+      };
+      reader.readAsDataURL(file);
+    } catch {
+      setImgLoading(false);
+    }
   };
 
   const handleSubmit = async (ev) => {
@@ -239,7 +242,7 @@ export function CategoryCreate() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-[10px]">
+    <div className="w-full">
       <PageHeader title="Create Category" backPath="/NewVehicles/category/" navigate={navigate} />
       <FormCard title="New Category" onSubmit={handleSubmit} onCancel={() => navigate('/NewVehicles/category/')} submitLabel="Create Category" loading={loading}>
         <Field label="Vehicle Type" required error={errors.name}>
@@ -289,8 +292,9 @@ export function CategoryUpdate() {
     try {
       const fd = new FormData(); fd.append('file', file);
       const { data } = await uploadImage(fd);
-      setForm(f => ({ ...f, image: data.imageUrl }));
-      setPreview(data.imageUrl);
+      const uploadedUrl = data?.imageUrl || data?.url || '';
+      setForm(f => ({ ...f, image: uploadedUrl }));
+      setPreview(uploadedUrl);
     } catch { toast.error('Image upload failed.'); }
     finally { setImgLoading(false); }
   };

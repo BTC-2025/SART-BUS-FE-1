@@ -26,16 +26,28 @@ const apiReq = async (path, opts = {}) => {
   return { data };
 };
 
-const getSubCategories = () => apiReq("subcategory/all");
-const getCategories = () => apiReq("category/all");
-const createSubCategory = (data) => apiReq("subcategory/create", { method: "POST", body: JSON.stringify(data) });
+import { businessApi } from "../lib/businessApi";
+
+const getSubCategories = () => businessApi.get("/vehicles-catalog/subcategories").then((r) => ({ data: { SubCategories: r.data?.subcategories || [] } }));
+const getCategories = () => businessApi.get("/vehicles-catalog/categories").then((r) => ({ data: r.data?.categories || [] }));
+const createSubCategory = (data) => businessApi.post("/vehicles-catalog/subcategories", data);
 const updateSubCategory = (data) => {
   const { _id, id, ...rest } = data || {};
-  return apiReq(`subcategory/update/${_id || id}`, { method: "PUT", body: JSON.stringify(rest) });
+  return businessApi.put(`/vehicles-catalog/subcategories/${_id || id}`, rest);
 };
-const deleteSubCategory = (_id) => apiReq(`subcategory/delete/${_id}`, { method: "DELETE" });
-const uploadImage = (formData) => apiReq("upload", { method: "POST", body: formData });
-const toast = { success: (m) => window.alert(m), error: (m) => window.alert(m) };
+const deleteSubCategory = (_id) => businessApi.delete(`/vehicles-catalog/subcategories/${_id}`);
+const uploadImage = (formData) =>
+  new Promise((resolve) => {
+    const file = formData?.get?.("file");
+    if (!file) return resolve({ data: { imageUrl: "", url: "" } });
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = String(reader.result || "");
+      resolve({ data: { imageUrl: dataUrl, url: dataUrl } });
+    };
+    reader.readAsDataURL(file);
+  });
+const toast = { success: () => {}, error: () => {} };
 const useNavigate = () => (p) => {
   if (typeof window !== "undefined") {
     window.history.pushState({}, "", p);
@@ -55,9 +67,6 @@ const VEHICLE_TYPES = [
   "Trucks / Lorries",
   "Commercial Vans",
   "3-Wheelers",
-  "JCB",
-  "Agri Tractors",
-  "Cranes & Forklifts",
   "Electric",
 ];
 const getBrandName = (category) =>
@@ -320,7 +329,7 @@ export function SubCategoryCreate() {
     try {
       await createSubCategory(form);
       toast.success("Sub-category created!");
-      navigate(window.location.pathname.startsWith("/dashboard/New") ? "/dashboard/New/category/sub-category" : "/dashboard/sub-category");
+      navigate("/NewVehicles/category/sub-category");
     } catch {
       toast.error("Failed to create.");
     } finally {
@@ -332,7 +341,7 @@ export function SubCategoryCreate() {
     <div>
       <PageHeader
         title="Create Sub-Category"
-        backPath="/dashboard/sub-category"
+        backPath="/NewVehicles/category/sub-category"
         navigate={navigate}
       />
       <div className="kanchira-card max-w-9xl">
@@ -505,7 +514,7 @@ export function SubCategoryCreate() {
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => navigate(window.location.pathname.startsWith("/dashboard/New") ? "/dashboard/New/category/sub-category" : "/dashboard/sub-category")}
+              onClick={() => navigate("/NewVehicles/category/sub-category")}
             >
               Back
             </button>
@@ -610,7 +619,7 @@ export function SubCategoryUpdate() {
     try {
       await updateSubCategory(form);
       toast.success("Updated!");
-      navigate(window.location.pathname.startsWith("/dashboard/New") ? "/dashboard/New/category/sub-category" : "/dashboard/sub-category");
+      navigate("/NewVehicles/category/sub-category");
     } catch {
       toast.error("Failed to update.");
     } finally {
@@ -636,7 +645,7 @@ export function SubCategoryUpdate() {
     <div>
       <PageHeader
         title="Update Sub-Category"
-        backPath="/dashboard/sub-category"
+        backPath="/NewVehicles/category/sub-category"
         navigate={navigate}
       />
       <div className="kanchira-card max-w-9xl">
@@ -801,7 +810,7 @@ export function SubCategoryUpdate() {
             <button
               type="button"
               className="btn-secondary"
-              onClick={() => navigate(window.location.pathname.startsWith("/dashboard/New") ? "/dashboard/New/category/sub-category" : "/dashboard/sub-category")}
+              onClick={() => navigate("/NewVehicles/category/sub-category")}
             >
               Back
             </button>

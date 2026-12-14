@@ -16,15 +16,14 @@ export default function Login({ onLoginSuccess, onSwitchToRegister }) {
     setInfo('');
 
     const trimmedEmail = email.trim().toLowerCase();
-    const cleanPhone = mobile.replace(/\D/g, '').slice(0, 10);
 
     if (!trimmedEmail) {
       setError('Please enter your registered email address');
       return;
     }
 
-    if (cleanPhone.length !== 10) {
-      setError('Please enter your registered 10-digit mobile number');
+    if (!password || password.length < 4) {
+      setError('Please enter your password');
       return;
     }
 
@@ -38,11 +37,11 @@ export default function Login({ onLoginSuccess, onSwitchToRegister }) {
       const res = await fetch(`${apiBase}/business/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: trimmedEmail, phone: cleanPhone }),
+        body: JSON.stringify({ email: trimmedEmail, password }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.success || !data?.user) {
-        setError(data?.message || 'Login failed. Please verify your email, mobile number, and Admin approval.');
+        setError(data?.message || 'Login failed. Please verify your email, password, and Admin approval.');
         return;
       }
 
@@ -117,20 +116,36 @@ export default function Login({ onLoginSuccess, onSwitchToRegister }) {
           </div>
 
           <div className="b2auth-field-group">
-            <label className="b2auth-label">Mobile Number (+91):</label>
-            <div className="b2auth-email-addon-group">
-              <span className="b2auth-email-addon">+91</span>
+            <label className="b2auth-label">Password:</label>
+            <div className="b2auth-input-wrapper" style={{ position: 'relative' }}>
               <input
-                type="tel"
-                className="b2auth-email-input"
-                placeholder="Enter 10-digit mobile number"
-                value={mobile}
-                maxLength={10}
+                type={showPassword ? 'text' : 'password'}
+                className="b2auth-input"
+                placeholder="Enter your password"
+                value={password}
                 onChange={(e) => {
-                  setMobile(e.target.value.replace(/\D/g, '').slice(0, 10));
+                  setPassword(e.target.value);
                   if (error) setError('');
                 }}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((s) => !s)}
+                style={{
+                  position: 'absolute',
+                  right: '12px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: '#64748b',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
             </div>
           </div>
 

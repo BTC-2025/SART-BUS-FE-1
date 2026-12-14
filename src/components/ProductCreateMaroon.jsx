@@ -27,8 +27,8 @@ const getSubCategoriesByCategoryId = (categoryId) => apiReq(`subcategory/${categ
 const uploadImage = (formData) => apiReq("upload", { method: "POST", body: formData });
 
 const toast = {
-  success: (msg) => window.alert(msg),
-  error: (msg) => window.alert(msg),
+  success: () => {},
+  error: () => {},
 };
 
 const useNavigate = () => (path) => {

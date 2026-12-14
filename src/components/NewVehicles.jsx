@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import ProductCreateMaroon from './ProductCreateMaroon';
 import { CategoryCreate } from './CategoryAdmin';
 import { SubCategoryCreate } from './SubCategoryAdmin';
+import { businessApi } from '../lib/businessApi';
 import {
   LayoutGrid,
   ListTree,
@@ -120,6 +121,17 @@ const INITIAL_PRODUCTS = [
 const API_BASE = '/AdminSart/api';
 
 const apiFetch = async (path, options = {}) => {
+  if (options.method === 'DELETE') {
+    if (path.startsWith('category/delete/')) {
+      return businessApi.delete(`/vehicles-catalog/categories/${path.replace('category/delete/', '')}`);
+    }
+    if (path.startsWith('subcategory/delete/')) {
+      return businessApi.delete(`/vehicles-catalog/subcategories/${path.replace('subcategory/delete/', '')}`);
+    }
+    if (path.startsWith('product/delete/')) {
+      return businessApi.delete(`/vehicles-catalog/products/${path.replace('product/delete/', '')}`);
+    }
+  }
   const token =
     typeof window !== 'undefined'
       ? localStorage.getItem('superadmin_token') || localStorage.getItem('token')
@@ -172,9 +184,9 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
     const loadAll = async () => {
       try {
         const [catRes, subRes, prodRes] = await Promise.all([
-          apiFetch('category/all').catch(() => null),
-          apiFetch('subcategory/all').catch(() => null),
-          apiFetch('product/all').catch(() => null),
+          businessApi.get('/vehicles-catalog/categories').then((r) => r.data).catch(() => null),
+          businessApi.get('/vehicles-catalog/subcategories').then((r) => r.data).catch(() => null),
+          businessApi.get('/vehicles-catalog/products').then((r) => r.data).catch(() => null),
         ]);
         const catList = catRes?.categories || catRes?.data || (Array.isArray(catRes) ? catRes : null);
         if (Array.isArray(catList) && catList.length > 0) {
@@ -192,15 +204,20 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
         const subList = subRes?.SubCategories || subRes?.subcategories || subRes?.subCategories || subRes?.data || (Array.isArray(subRes) ? subRes : null);
         if (Array.isArray(subList) && subList.length > 0) {
           setSubCategories(
-            subList.map((s) => ({
-              id: s._id || s.id,
-              vehicleModel: s.subCategoryName || s.vehicleModel || s.name || '—',
-              vehicleType: s.vehicleType || s.category?.vehicleType || '—',
-              brandName: s.brandName || s.category?.brandName || '—',
-              image: s.image || '',
-              icon: s.icon || s.image || '',
-              available: s.available ?? s.isActive ?? true,
-            }))
+            subList.map((s) => {
+              const cat = (Array.isArray(catList) ? catList : []).find(
+                (c) => String(c._id || c.id) === String(s.categoryId)
+              );
+              return {
+                id: s._id || s.id,
+                vehicleModel: s.subCategoryName || s.vehicleModel || s.name || '—',
+                vehicleType: s.vehicleType || cat?.name || cat?.vehicleType || '—',
+                brandName: s.brandName || cat?.brandName || '—',
+                image: s.image || '',
+                icon: s.icon || s.image || '',
+                available: s.available ?? s.isActive ?? true,
+              };
+            })
           );
         }
         const prodList = prodRes?.products || prodRes?.data || (Array.isArray(prodRes) ? prodRes : null);
@@ -224,7 +241,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
       }
     };
     loadAll();
-  }, []);
+  }, [createPage]);
 
   const handleTabClick = (t) => {
     setCreatePage(null);
@@ -233,9 +250,9 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
       window.history.pushState({}, '', t.path);
     }
   };
-  const [categories, setCategories] = useState(INITIAL_CATEGORIES);
-  const [subCategories, setSubCategories] = useState(INITIAL_SUBCATEGORIES);
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [categories, setCategories] = useState([]);
+  const [subCategories, setSubCategories] = useState([]);
+  const [products, setProducts] = useState([]);
   const [pageSize, setPageSize] = useState(10);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -1053,11 +1070,13 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                         <tr key={item.id} className="hover:bg-gray-50">
                           <td className="py-3 px-4 text-gray-700">{idx + 1}</td>
                           <td className="py-3 px-4">
-                            <img
-                              src={item.brandImage}
-                              alt={item.brandName}
-                              className="w-14 h-12 object-cover rounded-lg border border-gray-200 bg-white"
-                            />
+                            {item.brandImage ? (
+                              <img
+                                src={item.brandImage}
+                                alt={item.brandName}
+                                className="w-14 h-12 object-cover rounded-lg border border-gray-200 bg-white"
+                              />
+                            ) : null}
                           </td>
                           <td className="py-3 px-4 text-gray-800">{item.vehicleType}</td>
                           <td className="py-3 px-4 text-gray-800">{item.brandName}</td>
@@ -1227,18 +1246,22 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                           <td className="py-3 px-4 text-gray-700">{item.vehicleType}</td>
                           <td className="py-3 px-4 text-gray-700">{item.brandName}</td>
                           <td className="py-3 px-4">
-                            <img
-                              src={item.image}
-                              alt={item.vehicleModel}
-                              className="w-12 h-12 object-cover rounded border border-gray-200 bg-white"
-                            />
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.vehicleModel}
+                                className="w-12 h-12 object-cover rounded border border-gray-200 bg-white"
+                              />
+                            ) : null}
                           </td>
                           <td className="py-3 px-4">
-                            <img
-                              src={item.icon}
-                              alt={`${item.vehicleModel} icon`}
-                              className="w-12 h-12 object-contain rounded border border-gray-200 bg-white"
-                            />
+                            {item.icon ? (
+                              <img
+                                src={item.icon}
+                                alt={`${item.vehicleModel} icon`}
+                                className="w-12 h-12 object-contain rounded border border-gray-200 bg-white"
+                              />
+                            ) : null}
                           </td>
                           <td className="py-3 px-4">
                             <span
