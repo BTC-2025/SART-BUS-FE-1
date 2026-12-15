@@ -902,6 +902,7 @@ export default function Navbar({
                 <span>Help &amp; Support</span>
               </button>
 
+              {!String(partnerDetails?.accountType || partnerDetails?.role || '').toLowerCase().includes('secondary') && (
               <div style={{ position: 'relative' }}>
                 <button
                   type="button"
@@ -979,6 +980,7 @@ export default function Navbar({
                   </div>
                 )}
               </div>
+              )}
             </div>
           </div>
         </nav>

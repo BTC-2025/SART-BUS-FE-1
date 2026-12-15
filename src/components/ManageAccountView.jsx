@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Home,
   CreditCard,
@@ -14,7 +14,35 @@ import {
   Pencil,
   SlidersHorizontal,
   Crown,
+  CloudSun,
 } from 'lucide-react';
+import Subscription from './account/Subscription';
+import Personalinfo from './account/Personalinfo';
+import Security from './account/Security';
+import Password from './account/Password';
+import Weathercondition from './account/Weathercondition';
+import PaymentPage from './account/PaymentPage';
+
+const ROUTE_BY_KEY = {
+  home: '/Manageyouraccount',
+  payments: '/Manageyouraccount/Subscription',
+  payment: '/Manageyouraccount/Subscription/PaymentPage',
+  personal: '/Manageyouraccount/Personalinfo',
+  security: '/Manageyouraccount/Security',
+  password: '/Manageyouraccount/Password',
+  weather: '/Manageyouraccount/Weathercondition',
+};
+
+function keyFromPath(pathname) {
+  const p = String(pathname || '').toLowerCase();
+  if (p.includes('/manageyouraccount/subscription/paymentpage')) return 'payment';
+  if (p.includes('/manageyouraccount/subscription')) return 'payments';
+  if (p.includes('/manageyouraccount/personalinfo')) return 'personal';
+  if (p.includes('/manageyouraccount/security')) return 'security';
+  if (p.includes('/manageyouraccount/password')) return 'password';
+  if (p.includes('/manageyouraccount/weathercondition')) return 'weather';
+  return 'home';
+}
 
 const SIDEBAR_ITEMS = [
   { key: 'home', label: 'Home', icon: Home, color: '#4f46e5' },
@@ -23,13 +51,31 @@ const SIDEBAR_ITEMS = [
   { key: 'security', label: 'Security & sign-in', icon: ShieldCheck, color: '#06b6d4' },
   { key: 'password', label: 'Password & keys', icon: KeyRound, color: '#2563eb' },
   { key: 'people', label: 'People & sharing', icon: Users, color: '#ec4899' },
+  { key: 'weather', label: 'Weather condition', icon: CloudSun, color: '#0ea5e9' },
 ];
 
 const QUICK_CHIPS = ['My password', 'Linked Devices', 'Password Manager', 'My Activity', 'Email'];
 
 export default function ManageAccountView({ partnerDetails }) {
-  const [active, setActive] = useState('home');
+  const [active, setActive] = useState(() =>
+    typeof window !== 'undefined' ? keyFromPath(window.location.pathname) : 'home'
+  );
   const [collapsed, setCollapsed] = useState(false);
+  const [selectedPaymentPlan, setSelectedPaymentPlan] = useState(null);
+
+  const navigateTab = (key) => {
+    setActive(key);
+    const targetPath = ROUTE_BY_KEY[key];
+    if (targetPath && typeof window !== 'undefined' && window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  };
+
+  useEffect(() => {
+    const onPop = () => setActive(keyFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [search, setSearch] = useState('');
   const [twoFactor, setTwoFactor] = useState(true);
   const [savedMsg, setSavedMsg] = useState('');
@@ -83,7 +129,7 @@ export default function ManageAccountView({ partnerDetails }) {
                 key={item.key}
                 type="button"
                 title={item.label}
-                onClick={() => setActive(item.key)}
+                onClick={() => navigateTab(item.key)}
                 className={`w-full flex items-center ${
                   collapsed ? 'justify-center px-2' : 'gap-3 px-3'
                 } py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
@@ -275,220 +321,6 @@ export default function ManageAccountView({ partnerDetails }) {
           </div>
         )}
 
-        {active === 'payments' && (
-          <div className="max-w-5xl mx-auto space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-900">Subscriptions &amp; Fleet Plans</h2>
-              <p className="text-sm text-slate-600 mt-1">
-                Choose a plan to add more vehicles to your fleet. No GSTIN required for Secondary / Individual plans.
-              </p>
-            </div>
-
-            <div className="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200">
-              <button
-                type="button"
-                onClick={() => setPlanTab('secondary')}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  planTab === 'secondary' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Secondary Plans (No GST Required)
-              </button>
-              <button
-                type="button"
-                onClick={() => setPlanTab('business')}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  planTab === 'business' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Business Plans (GST Invoice Available)
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {/* Free / Starter */}
-              <div className="rounded-2xl bg-[#1a1040] text-white p-6 flex flex-col justify-between border border-indigo-900/60 shadow-lg">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-lg font-bold">Free / Starter</h3>
-                      <p className="text-xs text-indigo-200">Individual Owners (Secondary)</p>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex items-baseline justify-between">
-                    <div>
-                      <span className="text-3xl font-extrabold">₹0</span>
-                      <span className="text-xs text-indigo-200 ml-1">/ Free Forever</span>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-semibold">
-                      Up to 2 Vehicles
-                    </span>
-                  </div>
-                  <p className="mt-4 text-xs text-indigo-100">
-                    <span className="font-semibold">Verification:</span> PAN + RC Book (No GST)
-                  </p>
-                  <div className="mt-4 space-y-1.5 text-xs text-indigo-100">
-                    <p className="font-semibold text-white">Key Features</p>
-                    <p>• Add up to 2 vehicles</p>
-                    <p>• Basic fleet tracking</p>
-                    <p>• Standard search listing</p>
-                    <p>• 24/7 self-service support</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedPlan('starter');
-                    flashSaved('Free / Starter plan active');
-                  }}
-                  className={`mt-6 w-full py-2.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
-                    selectedPlan === 'starter'
-                      ? 'bg-white/10 border-white/30 text-white'
-                      : 'bg-white text-indigo-950 border-white hover:bg-indigo-50'
-                  }`}
-                >
-                  {selectedPlan === 'starter' ? 'Current Plan' : 'Switch to Starter'}
-                </button>
-              </div>
-
-              {/* Secondary Plus */}
-              <div className="rounded-2xl bg-gradient-to-b from-[#3b2894] to-[#261869] text-white p-6 flex flex-col justify-between border-2 border-indigo-400 shadow-xl">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-lg font-bold">Secondary Plus</h3>
-                      <p className="text-xs text-indigo-200">Small Fleets &amp; Used Vehicles</p>
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-cyan-400 text-slate-950 text-[10px] font-bold">
-                      No GST
-                    </span>
-                  </div>
-                  <div className="mt-4 flex items-baseline justify-between">
-                    <div>
-                      <span className="text-3xl font-extrabold">₹499</span>
-                      <span className="text-xs text-indigo-200 ml-1">/ month</span>
-                      <p className="text-[11px] text-indigo-200">or ₹1,299 / quarterly (Manual pay)</p>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-blue-500/30 text-blue-200 text-[11px] font-semibold">
-                      Up to 5 Vehicles
-                    </span>
-                  </div>
-                  <p className="mt-4 text-xs text-indigo-100">
-                    <span className="font-semibold">Verification:</span> PAN + Masked Aadhaar / DL + RC
-                  </p>
-                  <div className="mt-4 space-y-1.5 text-xs text-indigo-100">
-                    <p className="font-semibold text-white">Key Features</p>
-                    <p>• Add up to 5 vehicles</p>
-                    <p>• Priority vehicle listings</p>
-                    <p>• Extra driver assignment</p>
-                    <p>• Manual pay (UPI / Card)</p>
-                    <p>• Priority phone support</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedPlan('plus');
-                    flashSaved('Secondary Plus plan selected!');
-                  }}
-                  className="mt-6 w-full py-2.5 rounded-xl bg-white text-indigo-900 text-xs font-bold hover:bg-indigo-50 transition-all cursor-pointer"
-                >
-                  {selectedPlan === 'plus' ? 'Current Plan' : 'Subscribe Now'}
-                </button>
-              </div>
-
-              {/* SART Business Pro */}
-              <div className="rounded-2xl bg-[#1a1040] text-white p-6 flex flex-col justify-between border border-indigo-900/60 shadow-lg">
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="text-lg font-bold">SART Business Pro</h3>
-                      <p className="text-xs text-indigo-200">Registered Agencies &amp; Operators</p>
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 text-[10px] font-semibold">
-                      GST Invoice • ITC
-                    </span>
-                  </div>
-                  <div className="mt-4 flex items-baseline justify-between">
-                    <div>
-                      <span className="text-3xl font-extrabold">₹1,499</span>
-                      <span className="text-xs text-indigo-200 ml-1">/ month</span>
-                    </div>
-                    <span className="px-2.5 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-[11px] font-semibold">
-                      15 to 50+ Vehicles
-                    </span>
-                  </div>
-                  <p className="mt-4 text-xs text-indigo-100">
-                    <span className="font-semibold">Verification:</span> GSTIN + Business Docs
-                  </p>
-                  <div className="mt-4 space-y-1.5 text-xs text-indigo-100">
-                    <p className="font-semibold text-white">Key Features</p>
-                    <p>• 15–50+ vehicles (bulk upload)</p>
-                    <p>• B2B GST tax invoices with ITC</p>
-                    <p>• Advanced telematics &amp; routes</p>
-                    <p>• Multi-driver dispatch</p>
-                    <p>• Dedicated account manager</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedPlan('pro');
-                    flashSaved('SART Business Pro plan selected!');
-                  }}
-                  className="mt-6 w-full py-2.5 rounded-xl bg-white text-indigo-950 text-xs font-bold hover:bg-indigo-50 transition-all cursor-pointer"
-                >
-                  {selectedPlan === 'pro' ? 'Current Plan' : 'Upgrade to Pro'}
-                </button>
-              </div>
-            </div>
-
-            {/* Vehicle Slot Add-On */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">Vehicle Slot Add-On (No GST Required)</h3>
-                <p className="text-xs text-slate-600 mt-0.5">
-                  Need extra space? Add +1, +3, or +5 vehicles with pay-per-slot / 30-day validity.
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                {['+1 Vehicle', '+3 Vehicles', '+5 Vehicles'].map((slot) => (
-                  <button
-                    key={slot}
-                    type="button"
-                    onClick={() => flashSaved(`${slot} add-on selected (30-day validity)`)}
-                    className="px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 cursor-pointer"
-                  >
-                    {slot}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Compliance & Tax Notes */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
-              <h3 className="text-sm font-bold text-slate-900">RTO, GST, Aadhaar &amp; TDS Compliance</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-slate-600">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="font-semibold text-slate-900">1. RTO &amp; Motor Vehicles Act</p>
-                  <p className="mt-1">Rentals &amp; Carriers require commercial (yellow-board) or Rent-a-Cab/Bike permits. Buy &amp; Sell allows personal white-board vehicles.</p>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="font-semibold text-slate-900">2. GST Rules (18% B2C &amp; Sec 9(5))</p>
-                  <p className="mt-1">18% GST applies on subscription/slot fees via B2C tax invoice even without buyer GSTIN. Sec 9(5) applies to passenger rental payouts.</p>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="font-semibold text-slate-900">3. Aadhaar Collection (UIDAI)</p>
-                  <p className="mt-1">Only Masked Aadhaar (first 8 digits hidden), DigiLocker eKYC, or PAN + Driving License is accepted—raw Aadhaar is never stored.</p>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <p className="font-semibold text-slate-900">4. Income Tax TDS (Sec 194-O)</p>
-                  <p className="mt-1">0.1% TDS applies on gross payouts only if SART collects booking/sale money and payouts exceed ₹5 lakh/year.</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
 
         {active === 'security' && (
           <div className="max-w-2xl mx-auto space-y-5">
@@ -567,20 +399,51 @@ export default function ManageAccountView({ partnerDetails }) {
           </div>
         )}
 
-        {active === 'password' && (
-          <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
-            <h2 className="text-lg font-bold text-slate-900">Password &amp; Keys</h2>
-            <div className="space-y-3">
-              <input type="password" placeholder="Current password" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-              <input type="password" placeholder="New password" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-              <button type="button" onClick={() => flashSaved('Password updated!')} className="px-5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold cursor-pointer">
-                Update Password
-              </button>
-            </div>
-          </div>
+
+        {active === 'personal' && (
+          <Personalinfo
+            profileForm={profileForm}
+            setProfileForm={setProfileForm}
+            initial={initial}
+            onNavigateTab={navigateTab}
+            flashSaved={flashSaved}
+          />
         )}
 
-        {!['home', 'personal', 'payments', 'security', 'password'].includes(active) && (
+        {active === 'payments' && (
+          <Subscription
+            flashSaved={flashSaved}
+            accountType={profileForm.accountType}
+            onPayPlan={(plan) => {
+              setSelectedPaymentPlan(plan);
+              navigateTab('payment');
+            }}
+          />
+        )}
+
+        {active === 'payment' && (
+          <PaymentPage
+            plan={selectedPaymentPlan}
+            onBack={() => navigateTab('payments')}
+            flashSaved={flashSaved}
+          />
+        )}
+
+        {active === 'security' && (
+          <Security
+            twoFactor={twoFactor}
+            setTwoFactor={setTwoFactor}
+            profileForm={profileForm}
+            onNavigateTab={navigateTab}
+            flashSaved={flashSaved}
+          />
+        )}
+
+        {active === 'password' && <Password flashSaved={flashSaved} />}
+
+        {active === 'weather' && <Weathercondition />}
+
+        {!['home', 'personal', 'payments', 'security', 'password', 'weather'].includes(active) && (
           <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
             <h2 className="text-lg font-bold text-slate-900 capitalize">
               {SIDEBAR_ITEMS.find((i) => i.key === active)?.label}
@@ -591,6 +454,182 @@ export default function ManageAccountView({ partnerDetails }) {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+function WeatherConditionPanel() {
+  const [query, setQuery] = useState('Chennai');
+  const [suggestions, setSuggestions] = useState([]);
+  const [weather, setWeather] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+
+  const fetchWeather = async (cityName) => {
+    const city = String(cityName || query).trim();
+    if (!city) return;
+    setLoading(true);
+    setErr('');
+    setSuggestions([]);
+    try {
+      const res = await fetch(
+        `https://api.apimitra.in/weather?city=${encodeURIComponent(city)}`,
+        {
+          method: 'GET',
+          headers: {
+            'x-api-key': 'apk_b1f5b8100f29514e32e9a999c7cd7e6c1ed8',
+          },
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || 'Unable to fetch weather');
+      setWeather(data?.data || data);
+    } catch (e) {
+      setErr(e?.message || 'Failed to load weather data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => {
+    fetchWeather('Chennai');
+  }, []);
+
+  React.useEffect(() => {
+    const q = query.trim();
+    if (q.length < 3) {
+      setSuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=json&limit=5&q=${encodeURIComponent(q)}`
+        );
+        const list = await res.json().catch(() => []);
+        setSuggestions(Array.isArray(list) ? list : []);
+      } catch {
+        setSuggestions([]);
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const fmtVal = (v, fallback = '') => {
+    if (v === null || v === undefined) return fallback;
+    if (typeof v === 'object') {
+      if ('value' in v) return `${v.value}${v.unit ? ` ${v.unit}` : ''}`;
+      return fallback;
+    }
+    return String(v);
+  };
+
+  const temp = fmtVal(weather?.temperature ?? weather?.temp ?? weather?.main?.temp, '30');
+  const feelsLike = fmtVal(weather?.feels_like ?? weather?.realFeel ?? weather?.main?.feels_like, temp);
+  const condition = fmtVal(weather?.condition ?? weather?.description ?? weather?.weather?.[0]?.description, 'Partly Cloudy');
+  const humidity = fmtVal(weather?.humidity ?? weather?.main?.humidity, '68%');
+  const wind = fmtVal(weather?.wind_speed ?? weather?.wind ?? weather?.wind?.speed, '11 km/h');
+  const cityLabel = fmtVal(weather?.city ?? weather?.name, query);
+
+  return (
+    <div className="max-w-5xl mx-auto space-y-5">
+      {/* Top Bar */}
+      <div className="bg-slate-900 text-white rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-md">
+        <div className="flex items-center gap-3">
+          <CloudSun className="w-6 h-6 text-amber-400" />
+          <div>
+            <p className="text-sm font-bold">{cityLabel}</p>
+            <p className="text-xs text-slate-300">{temp}°C • {condition}</p>
+          </div>
+        </div>
+
+        <div className="relative flex-1 max-w-md">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && fetchWeather(query)}
+              placeholder="Search city, zip, or place..."
+              className="w-full rounded-xl bg-white text-slate-900 px-3.5 py-2 text-xs font-medium focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => fetchWeather(query)}
+              className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-bold cursor-pointer"
+            >
+              {loading ? '...' : 'Search'}
+            </button>
+          </div>
+
+          {suggestions.length > 0 && (
+            <div className="absolute left-0 right-0 mt-1 bg-white text-slate-900 rounded-xl shadow-lg border border-slate-200 z-20 overflow-hidden">
+              {suggestions.map((place) => {
+                const shortName = place.display_name?.split(',')[0] || place.display_name;
+                return (
+                  <button
+                    key={place.place_id}
+                    type="button"
+                    onClick={() => {
+                      setQuery(shortName);
+                      fetchWeather(shortName);
+                    }}
+                    className="w-full text-left px-3.5 py-2 text-xs hover:bg-slate-100 border-b border-slate-100 last:border-0 cursor-pointer"
+                  >
+                    <p className="font-semibold text-slate-900">{shortName}</p>
+                    <p className="text-[11px] text-slate-500 truncate">{place.display_name}</p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {err && (
+        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+          {err}
+        </div>
+      )}
+
+      {/* Hero Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="rounded-2xl bg-gradient-to-br from-sky-600 to-blue-800 text-white p-6 shadow-md flex flex-col justify-between min-h-[180px]">
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-sky-200">
+                Current Conditions — {cityLabel}
+              </p>
+              <p className="text-5xl font-extrabold mt-2">{temp}°C</p>
+              <p className="text-xs text-sky-100 mt-1">RealFeel® {feelsLike}°C</p>
+            </div>
+            <CloudSun className="w-16 h-16 text-amber-300" />
+          </div>
+          <p className="text-sm font-semibold mt-4 capitalize">{condition}</p>
+        </div>
+
+        <div className="rounded-2xl bg-white border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Current Weather Details</p>
+          <div className="grid grid-cols-2 gap-4 mt-4 text-xs">
+            <div className="p-3 rounded-xl bg-slate-50">
+              <p className="text-slate-500">Humidity</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">{humidity}</p>
+            </div>
+            <div className="p-3 rounded-xl bg-slate-50">
+              <p className="text-slate-500">Wind</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">{wind}</p>
+            </div>
+            <div className="p-3 rounded-xl bg-slate-50">
+              <p className="text-slate-500">RealFeel</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5">{feelsLike}°C</p>
+            </div>
+            <div className="p-3 rounded-xl bg-slate-50">
+              <p className="text-slate-500">Location</p>
+              <p className="text-sm font-bold text-slate-900 mt-0.5 truncate">{cityLabel}</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

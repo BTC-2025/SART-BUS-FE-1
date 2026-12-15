@@ -1,28 +1,10 @@
 import React, { useState, useEffect, useRef } from "react";
+import { businessApi } from "../lib/businessApi";
 import "./ProductCreateMaroon.css";
 
-const API_BASE = "/AdminSart/api";
-const apiReq = async (path, opts = {}) => {
-  const token =
-    typeof window !== "undefined"
-      ? localStorage.getItem("superadmin_token") || localStorage.getItem("token")
-      : null;
-  const isForm = opts.body instanceof FormData;
-  const res = await fetch(`${API_BASE}/${path}`, {
-    ...opts,
-    headers: {
-      ...(isForm ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(opts.headers || {}),
-    },
-  });
-  const data = await res.json().catch(() => ({}));
-  return { data };
-};
-
-const createProduct = (data) => apiReq("product/create", { method: "POST", body: JSON.stringify(data) });
-const getCategories = () => apiReq("category/all");
-const getSubCategories = () => apiReq("subcategory/all");
+const createProduct = (data) => businessApi.post("/vehicles-catalog/products", data);
+const getCategories = () => businessApi.get("/vehicles-catalog/categories");
+const getSubCategories = () => businessApi.get("/vehicles-catalog/subcategories");
 const getSubCategoriesByCategoryId = (categoryId) => apiReq(`subcategory/${categoryId}`);
 const uploadImage = (formData) => apiReq("upload", { method: "POST", body: formData });
 
