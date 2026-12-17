@@ -50,9 +50,10 @@ export default function App() {
     if (path.includes('manageyouraccount')) {
       return { tab: 'manageaccount', vehicleSlug: null };
     }
-    if (path.includes('newvehicles')) {
+    if (path.includes('newvehicles') || path.includes('/dashboard/new')) {
       let sub = 'category';
       if (path.includes('createproduct')) sub = 'createproduct';
+      else if (path.includes('products/edit')) sub = 'editproduct';
       else if (path.includes('createsub-category')) sub = 'createsubcategory';
       else if (path.includes('createcategory')) sub = 'createcategory';
       else if (path.includes('products')) sub = 'products';

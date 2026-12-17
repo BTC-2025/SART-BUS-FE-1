@@ -1,0 +1,469 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import './DimensionSpecs.css';
+
+/* ============================================================================
+   USER NAVBAR UI FOR BUSINESS WEBSITE (Exact User Website Navbar)
+   Matching User Reference Image: Deep Purple (#2a1373), White Pills, Right Controls
+   ============================================================================ */
+
+/* Business Website Navbar Typography (Exclusive to Navbar Text Content) */
+.sart-enterprise-navbar-wrapper,
+.sart-enterprise-navbar-wrapper *:not(i):not([class*="fa-"]),
+.web-navbar,
+.web-navbar *:not(i):not([class*="fa-"]),
+.nav-brand,
+.nav-brand *:not(i):not([class*="fa-"]),
+.location-nav-btn,
+.location-nav-btn *:not(i):not([class*="fa-"]),
+.nav-links,
+.nav-links *:not(i):not([class*="fa-"]),
+.nav-link,
+.nav-link span,
+.nav-controls,
+.nav-controls *:not(i):not([class*="fa-"]),
+.expanded-search-input,
+.search-dropdown,
+.search-dropdown *:not(i):not([class*="fa-"]),
+.profile-circle-avatar span,
+.profile-dropdown-menu,
+.profile-dropdown-menu *:not(i):not([class*="fa-"]),
+.sub-category-navbar,
+.sub-category-navbar *:not(i):not([class*="fa-"]) {
+  font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif !important;
+}
+
+:root {
+  --navbar-bg: #371F76;
+  --nav-center-bg: rgba(255, 255, 255, 0.12);
+  --nav-btn-active-bg: #ffffff;
+  --nav-btn-active-text: #1a237e;
+}
+
+.sart-enterprise-navbar-wrapper {
+  width: 100%;
+  position: relative;
+  z-index: 1000;
+}
+
+.web-navbar {
+  height: 60px;
+  width: 100%;
+  background: #371F76 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 1000;
+  position: relative;
+  box-sizing: border-box;
+}
+
+/* ----------------------------------------------------------------------------
+   Brand Section (White Pill with SART + UNIVERSAL badge)
+   ---------------------------------------------------------------------------- */
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease;
+  user-select: none;
+}
+
+.nav-brand:hover {
+  transform: translateY(-1px);
+}
+
+.brand-icon {
+  font-size: 16px;
+  color: #000000;
+}
+
+.brand-text {
+  font-size: 15px;
+  font-weight: 900;
+  color: #000000;
+  letter-spacing: -0.3px;
+}
+
+.brand-badge {
+  font-size: 8.5px;
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+  padding: 2px 6px;
+  border-radius: 20px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+/* ----------------------------------------------------------------------------
+   Location Nav Pill (White Pill style: [ 📍 Katpadi v ])
+   ---------------------------------------------------------------------------- */
+.location-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border-radius: 9999px;
+  padding: 6px 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease;
+  font-size: 13px;
+  font-weight: 700;
+  color: #000000;
+  user-select: none;
+}
+
+.location-nav-btn:hover {
+  transform: translateY(-1px);
+}
+
+.location-nav-btn i.fa-location-dot {
+  font-size: 14px;
+  color: #000000;
+}
+
+.location-nav-btn i.fa-chevron-down {
+  font-size: 10px;
+  color: #000000;
+}
+
+/* ----------------------------------------------------------------------------
+   Center Navigation Capsule ([ Home  Store  Tracks ])
+   ---------------------------------------------------------------------------- */
+.nav-links {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  background: #1F1B4D !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-radius: 9999px !important;
+  padding: 3px 4px !important;
+  box-sizing: border-box !important;
+  box-shadow: none !important;
+  z-index: 50 !important;
+  width: auto !important;
+  min-width: 250px !important;
+  height: 42px !important;
+}
+
+.nav-link {
+  height: 34px !important;
+  padding: 0 20px !important;
+  border-radius: 9999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+  background: transparent !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  border: none !important;
+  text-decoration: none !important;
+  user-select: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+}
+
+.nav-link.active {
+  background: #ffffff !important;
+  color: #1a237e !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15) !important;
+  font-weight: 700 !important;
+  padding: 0 24px !important;
+}
+
+.nav-link span {
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  background: transparent !important;
+}
+
+.nav-link.active span {
+  color: #1a237e !important;
+  font-weight: 700 !important;
+}
+
+/* ----------------------------------------------------------------------------
+   Right Side Controls ([ 🔍 ] [ 🔔 ] [ Ⓟ ] | [ 🎚️ ]) matching Image 2
+   ---------------------------------------------------------------------------- */
+.nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* Squircle Action Buttons (Search, Notification Bell, Profile, Slider) matching Image 2 */
+.nav-squircle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  box-shadow: none;
+  padding: 0;
+  user-select: none;
+}
+
+.nav-squircle-btn i {
+  color: #ffffff;
+  font-size: 15px;
+}
+
+.nav-squircle-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  transform: none;
+}
+
+.nav-squircle-btn.active {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Profile Squircle Button with Circular Initial Avatar matching Image 2 */
+.profile-squircle-btn {
+  padding: 0;
+}
+
+.profile-circle-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #371F76;
+  font-weight: 800;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  line-height: 1;
+}
+
+/* Vertical Divider & Slider Tool Button matching Image 2 */
+.nav-divider-pipe {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.25);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.nav-bittool-slider-btn .bnx-slider-icon-img {
+  height: 18px;
+  width: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+/* ----------------------------------------------------------------------------
+   Expanded Search Input
+   ---------------------------------------------------------------------------- */
+.search-control-slot {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.expanded-search-container.in-place {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.expanded-search-input {
+  width: 200px;
+  padding: 7px 14px 7px 32px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.search-icon-left {
+  position: absolute;
+  left: 11px;
+  color: #64748b;
+  font-size: 13px;
+  pointer-events: none;
+}
+
+/* Search Dropdown */
+.search-dropdown {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  width: 320px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  padding: 10px;
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.booking-card {
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.booking-card:hover {
+  background: #f1f5f9;
+}
+
+/* ----------------------------------------------------------------------------
+   User Profile Dropdown Menu (Exact User Website Dropdown)
+   ---------------------------------------------------------------------------- */
+.profile-dropdown-menu {
+  position: absolute;
+  top: 48px;
+  right: 0;
+  width: 310px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+  border: 1px solid #e2e8f0;
+  padding: 18px;
+  z-index: 1100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: slideDownMenu 0.18s ease-out;
+}
+
+.profile-dropdown-menu.show {
+  display: flex;
+}
+
+@keyframes slideDownMenu {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  transition: background 0.15s ease;
+  text-align: left;
+}
+
+.dropdown-item:hover {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.dropdown-item.signout-btn {
+  color: #ef4444;
+}
+
+.dropdown-item.signout-btn:hover {
+  background: #fef2f2;
+}
+
+/* ----------------------------------------------------------------------------
+   Sub-Category Navbar (Rentals, Carriers, Drivers, Parkings)
+   ---------------------------------------------------------------------------- */
+.sub-category-navbar {
+  height: 40px;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.sub-nav-tabs-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sub-nav-pill-btn {
+  height: 28px;
+  border-radius: 9999px;
+  padding: 0 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.sub-nav-pill-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.sub-nav-pill-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}

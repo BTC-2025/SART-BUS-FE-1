@@ -1,28 +1,88 @@
 import React, { useState, useEffect, useRef } from "react";
 import { businessApi } from "../lib/businessApi";
 import "./ProductCreateMaroon.css";
+import BusProductWizard from "./BusProductWizard";
+import TruckProductWizard from "./TruckProductWizard";
+import BikeProductWizard from "./BikeProductWizard";
+import CarProductWizard from "./CarProductWizard";
+import CommercialProductWizard from "./CommercialProductWizard";
+import VehicleSelector from "./VehicleSelector";
 
+// Business-app API (same endpoints the Category / Sub-Category admin pages use).
+// Categories    -> res.data.categories      (vehicle type + brand)
+// Subcategories -> res.data.subcategories   (vehicle models, linked by categoryId)
+const getProducts = () => businessApi.get("/vehicles-catalog/products");
 const createProduct = (data) => businessApi.post("/vehicles-catalog/products", data);
+const updateProduct = ({ _id, id, ...rest }) =>
+  businessApi.put(`/vehicles-catalog/products/${_id || id}`, rest);
 const getCategories = () => businessApi.get("/vehicles-catalog/categories");
 const getSubCategories = () => businessApi.get("/vehicles-catalog/subcategories");
-const getSubCategoriesByCategoryId = (categoryId) => apiReq(`subcategory/${categoryId}`);
-const uploadImage = (formData) => apiReq("upload", { method: "POST", body: formData });
+const uploadImage = (formData) => businessApi.post("/vehicles-catalog/upload", formData);
 
+// Errors used to be swallowed silently; show them so a missing field / failed save is visible.
 const toast = {
   success: () => {},
-  error: () => {},
+  error: (msg) => {
+    if (typeof window !== "undefined" && msg) window.alert(msg);
+  },
 };
 
 const useNavigate = () => (path) => {
+  if (typeof path === "number") {
+    if (typeof window !== "undefined") window.history.go(path);
+    return;
+  }
   if (typeof window !== "undefined") {
     window.history.pushState({}, "", path);
     window.dispatchEvent(new PopStateEvent("popstate"));
   }
 };
 
-/* ------------------------------------------------------------------ */
-/* Static data                                                         */
-/* ------------------------------------------------------------------ */
+
+const getStepsForType = (vt = "") => {
+  const t = String(vt).toLowerCase();
+  if (t.includes("bus")) {
+    return [
+      { id: 1, label: "1. Bus Type & Brand" },
+      { id: 2, label: "2. Seating & GVW Specs" },
+      { id: 3, label: "3. Powertrain & Suspension" },
+      { id: 4, label: "4. Coach Cabin & Passenger" },
+      { id: 5, label: "5. Passenger Safety & Compliance" },
+      { id: 6, label: "6. Coach Media & Publish" },
+    ];
+  }
+  if (t.includes("truck")) {
+    return [
+      { id: 1, label: "1. Truck Category & Brand" },
+      { id: 2, label: "2. Payload & Axle Specs" },
+      { id: 3, label: "3. Engine, Gearbox & Chassis" },
+      { id: 4, label: "4. Cabin & Cargo Body" },
+      { id: 5, label: "5. Braking, Gradeability & Safety" },
+      { id: 6, label: "6. Fleet Media & Publish" },
+    ];
+  }
+  if (t.includes("bike") || t.includes("scooter")) {
+    return [
+      { id: 1, label: "1. Bike / Scooter & Brand" },
+      { id: 2, label: "2. Engine / Battery Specs" },
+      { id: 3, label: "3. Mileage, Brakes & Tyres" },
+      { id: 4, label: "4. Features & Console" },
+      { id: 5, label: "5. Safety & Lighting" },
+      { id: 6, label: "6. Media & Publish" },
+    ];
+  }
+  if (t.includes("car") || t.includes("suv")) {
+    return [
+      { id: 1, label: "1. Car / SUV, Identity & Pricing" },
+      { id: 2, label: "2. Headline Specs & Performance" },
+      { id: 3, label: "3. Engine, Ride & Dimensions" },
+      { id: 4, label: "4. Sunroof, Comfort & Tech" },
+      { id: 5, label: "5. Camera, Safety & ADAS" },
+      { id: 6, label: "6. Media, Variants & Extra Specs" },
+    ];
+  }
+  return STEPS;
+};
 const STEPS = [
   { id: 1, label: "1. Vehicle Type & Brand" },
   { id: 2, label: "2. Key Specs" },
@@ -32,7 +92,6 @@ const STEPS = [
   { id: 6, label: "6. Media & Publish" },
 ];
 
-const VEHICLE_TYPES = ["Bus", "Truck", "Car", "Bike", "Auto", "JCB", "Tractors", "Farming Vehicles"];
 
 // Display-only category / sub-category shown in the summary card (steps 2-6)
 const CATEGORY_BY_TYPE = {
@@ -324,101 +383,192 @@ function DropZone({ label, required, error, urls, multiple, onFiles, onRemove })
 /* ------------------------------------------------------------------ */
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
-export default function ProductCreateMaroon() {
+export default function ProductCreateMaroon({ initialData: propInitialData, onDone } = {}) {
   const navigate = useNavigate();
+  const editId =
+    (typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("id") : "") ||
+    propInitialData?._id ||
+    propInitialData?.id ||
+    "";
+
+  const normalizeProductItem = (item) => {
+    if (!item || typeof item !== "object") return null;
+    const idOf = (v) => (v && typeof v === "object" ? v._id : v) || "";
+    const catId = idOf(item.categoryId);
+    const subId = idOf(item.subcategoryId || item.subCategoryId);
+    const vt = item.vehicleType || item.categoryId?.vehicleType || "";
+    const bn = item.brandName || item.brand || item.categoryId?.name || "";
+    const bm = item.brandModel || item.model || item.subcategoryId?.name || "";
+    const pr = item.pricing || {};
+    const sp = item.specifications || {};
+    const flatSpecs = {
+      ...(typeof item.specs === "object" && item.specs ? item.specs : {}),
+      ...(sp.payloadGvwAndAxle || {}),
+      ...(sp.engineGearboxSuspensionAndDimensions || {}),
+      ...(sp.cabinComfortAndLoadBody || {}),
+      ...(sp.brakingTelematicsAndSafety || {}),
+      ...(sp.performanceAndDimensions || {}),
+      ...(sp.engineTransmissionAndChassis || {}),
+      ...(sp.ergonomicsConsoleAndLighting || {}),
+      ...(sp.brakesTyresAndSafety || {}),
+      ...(sp.headlineSpecsAndPerformance || {}),
+      ...(sp.engineTransmissionAndDimensions || {}),
+      ...(sp.sunroofComfortAndInfotainment || {}),
+      ...(sp.cameraSafetyAndAdas || {}),
+      ...(sp.capacityDimensionsAndFuel || {}),
+      ...(sp.enginePowertrainAndSuspension || {}),
+      ...(sp.bodyHvacAndPassengerComfort || {}),
+      ...(sp.brakingSafetyAndCompliance || {}),
+    };
+    return {
+      ...flatSpecs,
+      ...item,
+      _id: item._id || item.id,
+      categoryId: catId,
+      subCategoryId: subId,
+      subcategoryId: subId,
+      vehicleType: vt,
+      brandName: bn,
+      brand: bn,
+      brandModel: bm,
+      model: bm,
+      featuredImage: item.featuredImage || item.image || "",
+      priceMin: item.priceMin || pr.exShowroomMin || (item.price ? String(item.price) : ""),
+      priceMax: item.priceMax || pr.exShowroomMax || "",
+    };
+  };
+
+  const [editItem, setEditItem] = useState(() => normalizeProductItem(propInitialData));
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
-  const [form, setForm] = useState(INITIAL_FORM);
+  const [form, setForm] = useState(() => ({
+    ...INITIAL_FORM,
+    ...(normalizeProductItem(propInitialData) || {}),
+  }));
   const [errors, setErrors] = useState({});
   const [terms, setTerms] = useState(false);
   const [termsError, setTermsError] = useState(false);
+
+  useEffect(() => {
+    if (propInitialData) {
+      const norm = normalizeProductItem(propInitialData);
+      setEditItem(norm);
+      setForm((prev) => ({ ...prev, ...norm }));
+    }
+  }, [propInitialData]);
+
+  useEffect(() => {
+    if (!editId) return;
+    getProducts()
+      .then((res) => {
+        const list = res?.data?.products || res?.data?.data || res?.data || [];
+        const found = Array.isArray(list) ? list.find((p) => String(p._id || p.id) === String(editId)) : null;
+        if (found) {
+          const norm = normalizeProductItem(found);
+          setEditItem(norm);
+          setForm((prev) => ({ ...prev, ...norm }));
+        }
+      })
+      .catch(() => {});
+  }, [editId]);
+
+  useEffect(() => {
+    if (!editItem || editItem.vehicleType || categories.length === 0) return;
+    const cat = categories.find((c) => String(c._id || c.id) === String(editItem.categoryId));
+    if (cat?.vehicleType || cat?.name) {
+      const vt = cat.vehicleType || cat.name || "";
+      setEditItem((prev) => (prev ? { ...prev, vehicleType: vt, brandName: prev.brandName || cat.brandName || cat.name || "" } : prev));
+      setForm((prev) => ({ ...prev, vehicleType: vt, brandName: prev.brandName || cat.brandName || cat.name || "" }));
+    }
+  }, [categories, editItem]);
 
   const set = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
   };
 
-  /* ----- data loading ----- */
+  /* ----- data loading -----
+     Category    = vehicle type + brand   (category.name / category.brandName)
+     SubCategory = vehicle model          (subCategory.categoryId -> category._id)
+     Load both once, up front, so every wizard (Bus / Truck / Bike / Car / Commercial)
+     can build its Type -> Brand -> Model dropdowns from the same data. */
   useEffect(() => {
     getCategories()
       .then((res) => {
         const raw = res?.data?.categories || res?.data?.data || res?.data || [];
         setCategories(Array.isArray(raw) ? raw : []);
       })
-      .catch(() => setCategories([]));
-  }, []);
-
-  useEffect(() => {
-    if (!form.categoryId) {
-      setSubCategories([]);
-      return;
-    }
-    const extractList = (res) => {
-      const raw =
-        res?.data?.SubCategories ||
-        res?.data?.subCategories ||
-        res?.data?.data ||
-        res?.data ||
-        [];
-      return Array.isArray(raw) ? raw : [];
-    };
-    getSubCategoriesByCategoryId(form.categoryId)
+      .catch(() => {
+        setCategories([]);
+        toast.error("Failed to load vehicle types & brands.");
+      });
+    getSubCategories()
       .then((res) => {
-        const list = extractList(res);
-        if (list.length > 0) {
-          setSubCategories(list);
-          return;
-        }
-        return getSubCategories().then((allRes) => {
-          const all = extractList(allRes);
-          setSubCategories(
-            all.filter(
-              (s) =>
-                s.categoryId === form.categoryId ||
-                s.category?._id === form.categoryId ||
-                s.category === form.categoryId
-            )
-          );
-        });
+        const raw =
+          res?.data?.subcategories || res?.data?.SubCategories || res?.data?.subCategories || res?.data?.data || res?.data || [];
+        setSubCategories(Array.isArray(raw) ? raw : []);
       })
       .catch(() => {
-        getSubCategories()
-          .then((allRes) => {
-            const all = extractList(allRes);
-            setSubCategories(
-              all.filter(
-                (s) =>
-                  s.categoryId === form.categoryId ||
-                  s.category?._id === form.categoryId ||
-                  s.category === form.categoryId
-              )
-            );
-          })
-          .catch(() => setSubCategories([]));
+        setSubCategories([]);
+        toast.error("Failed to load vehicle models.");
       });
-  }, [form.categoryId]);
+  }, []);
 
-  const availableVehicleTypes = Array.from(
-    new Set(
-      (Array.isArray(categories) ? categories : [])
-        .map((c) => (c.vehicleType || c.type || c.categoryType || c.name || "").trim())
-        .filter(Boolean)
-    )
-  );
+  // Selector reports { brandModel } (wizard naming); this page's form calls it `model`.
+  const applyVehicle = (patch) => {
+    const { brandModel, ...rest } = patch;
+    setForm((p) => ({ ...p, ...rest, ...(brandModel !== undefined ? { model: brandModel } : {}) }));
+    setErrors((p) => ({ ...p, vehicleType: false, categoryId: false, subCategoryId: false, name: false }));
+  };
 
-  const filteredBrands = (() => {
-    const list = Array.isArray(categories) ? categories : [];
-    if (!form.vehicleType) return [];
-    const vt = form.vehicleType.toLowerCase();
-    return list.filter((c) => {
-      const catVt = (c.vehicleType || c.type || c.categoryType || c.name || "").toLowerCase();
-      if (!catVt) return false;
-      return catVt === vt || catVt.includes(vt) || vt.includes(catVt);
-    });
-  })();
-  const safeSubCategories = Array.isArray(subCategories) ? subCategories : [];
+  // Called by a wizard when its Vehicle Type dropdown changes -> may swap to another wizard.
+  const handleVehicleTypeChange = (vt) => {
+    setForm((f) => ({ ...f, vehicleType: vt }));
+    setStep(1);
+  };
+
+  // Wizards save `brandName` / `brandModel` / `subCategoryId`; the product list and the
+  // storefront read `brand` / `model` / `subcategoryId`, so send both spellings.
+  const getBusinessIdentity = () => {
+    if (typeof window === "undefined") {
+      return { source: "BUSINESS", businessTier: "PRIMARY", ownerId: "", ownerName: "" };
+    }
+    try {
+      const raw =
+        localStorage.getItem("business_user") ||
+        localStorage.getItem("sart_business_user") ||
+        localStorage.getItem("user") ||
+        localStorage.getItem("sart_user");
+      let u = raw ? JSON.parse(raw) : null;
+      if (!u) {
+        const tok =
+          localStorage.getItem("business_token") ||
+          localStorage.getItem("token");
+        if (tok && tok.includes(".")) {
+          u = JSON.parse(atob(tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+        }
+      }
+      const tierRaw = String(
+        u?.businessTier || u?.tier || u?.accountType || u?.registrationType || ""
+      ).toUpperCase();
+      const businessTier = tierRaw.includes("SECONDARY") ? "SECONDARY" : "PRIMARY";
+      const ownerId = String(u?._id || u?.id || u?.businessId || u?.userId || u?.email || "");
+      const ownerName = String(u?.businessName || u?.companyName || u?.name || "SART Business Partner");
+      return { source: "BUSINESS", businessTier, ownerId, ownerName, businessId: ownerId };
+    } catch {
+      return { source: "BUSINESS", businessTier: "PRIMARY", ownerId: "", ownerName: "" };
+    }
+  };
+
+  const withVehicleIdentity = (d) => ({
+    ...d,
+    ...getBusinessIdentity(),
+    brand: d.brandName || d.brand,
+    model: d.brandModel || d.model,
+    subcategoryId: d.subCategoryId || d.subcategoryId,
+  });
 
   const productSuggestions = [
     `${form.brandName} ${form.model}`.trim(),
@@ -621,7 +771,7 @@ export default function ProductCreateMaroon() {
         .trim()
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/(^-|-$)/g, "");
-      await createProduct({
+      const payload = {
         ...rest,
         brand: form.brandName,
         slug: slug || `product-${Date.now()}`,
@@ -630,23 +780,31 @@ export default function ProductCreateMaroon() {
         variants:
           form.colorName.trim() || form.price.trim()
             ? [
-                {
-                  color: form.colorName.trim() || "Standard",
-                  colorCode: form.colorCode || "#1e3a8a",
-                  price: Number(form.price) || 0,
-                  images: form.featuredImage ? [{ url: form.featuredImage, alt: form.name }] : [],
-                },
-              ]
-            : [],
+              {
+                color: form.colorName.trim() || "Standard",
+                colorCode: form.colorCode || "#1e3a8a",
+                price: Number(form.price) || 0,
+                images: form.featuredImage ? [{ url: form.featuredImage, alt: form.name }] : [],
+              },
+            ]
+            : editItem?.variants || [],
         toiletWashroom: hasToilet ? form.toiletWashroom : "None",
         altFuelTank: hasAltFuelTank ? form.altFuelTank : "",
         customSpecs: customSpecs
           .filter((s) => s.key.trim())
           .map(({ section, key, value }) => ({ section, key, value })),
         status,
-      });
-      toast.success(status === "draft" ? "Product saved as draft" : "Product created successfully");
-      navigate("/dashboard/New/category/sub-category/products");
+        ...getBusinessIdentity(),
+      };
+      const targetId = editItem?._id || editItem?.id;
+      if (targetId) {
+        await updateProduct({ _id: targetId, ...payload });
+        toast.success("Product updated successfully");
+      } else {
+        await createProduct(payload);
+        toast.success(status === "draft" ? "Product saved as draft" : "Product created successfully");
+      }
+      finishNavigation();
     } catch (err) {
       toast.error(err?.response?.data?.message || "Failed to create product");
     } finally {
@@ -675,18 +833,41 @@ export default function ProductCreateMaroon() {
   );
 
   /* ------------------------------------------------------------------ */
+  const finishNavigation = () => {
+    if (onDone) onDone();
+    else navigate("/NewVehicles/category/sub-category/products");
+  };
+
+  const handleWizardSave = async (wizardData, label) => {
+    try {
+      const { specs: _dropS, __v: _dropV, createdAt: _dropC, updatedAt: _dropU, ...clean } = wizardData || {};
+      const payload = withVehicleIdentity(clean);
+      const targetId = editItem?._id || editItem?.id;
+      if (targetId) {
+        await updateProduct({ _id: targetId, ...payload });
+        toast.success(`${label} updated!`);
+      } else {
+        await createProduct(payload);
+        toast.success(`${label} published!`);
+      }
+      finishNavigation();
+    } catch {
+      toast.error(editItem?._id || editItem?.id ? `Failed to update ${label.toLowerCase()}.` : `Failed to publish ${label.toLowerCase()}.`);
+    }
+  };
+
   return (
     <div className="pcm-page">
       <header className="pcm-header">
-        <button type="button" className="pcm-back" onClick={() => navigate(-1)} aria-label="Back">
+        <button type="button" className="pcm-back" onClick={finishNavigation} aria-label="Back">
           &larr;
         </button>
-        <h1 className="pcm-title">Create Product</h1>
+        <h1 className="pcm-title">{editItem?._id || editItem?.id ? "View / Edit Product" : "Create Product"}</h1>
       </header>
 
       <nav className="pcm-stepper-wrap" aria-label="Create product steps">
         <div className="pcm-stepper">
-          {STEPS.map((s) => {
+          {getStepsForType(form.vehicleType).map((s) => {
             const active = step === s.id;
             const done = step > s.id;
             return (
@@ -702,431 +883,421 @@ export default function ProductCreateMaroon() {
         </div>
       </nav>
 
-      <div className="pcm-container">
-        {/* ---------- Vehicle / brand / model card (all steps) ---------- */}
-        {step === 1 ? (
-          <Card title="Vehicle Type & Brand & Model">
-            <div className="pcm-grid-4">
-              {wrap(
-                "vehicleType",
-                "Vehicle Type",
-                true,
-                <select
-                  className="pcm-select"
-                  value={form.vehicleType}
-                  onChange={(e) => {
-                    const vt = e.target.value;
-                    setForm((p) => ({ ...p, vehicleType: vt, categoryId: "", brandName: "", subCategoryId: "", model: "" }));
-                    setErrors((p) => ({ ...p, vehicleType: false }));
-                  }}
-                >
-                  <option value="">Select Vehicle Type</option>
-                  {availableVehicleTypes.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {wrap(
-                "categoryId",
-                "Brand Name",
-                true,
-                <select
-                  className="pcm-select"
-                  value={form.categoryId}
-                  disabled={!form.vehicleType}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    const cat = filteredBrands.find((c) => c._id === id);
-                    setForm((p) => ({
-                      ...p,
-                      categoryId: id,
-                      brandName: cat ? cat.brandName || cat.name || "" : "",
-                      subCategoryId: "",
-                      model: "",
-                    }));
-                    setErrors((p) => ({ ...p, categoryId: false }));
-                  }}
-                >
-                  <option value="">{form.vehicleType ? "Select Brand" : "Select Vehicle Type first"}</option>
-                  {filteredBrands.map((c) => (
-                    <option key={c._id} value={c._id}>
-                      {c.brandName || c.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {wrap(
-                "subCategoryId",
-                "Brand Model",
-                true,
-                <select
-                  className="pcm-select"
-                  value={form.subCategoryId}
-                  disabled={!form.categoryId}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    const sub = safeSubCategories.find((s) => s._id === id);
-                    const model = sub ? sub.name || "" : "";
-                    setForm((p) => ({
-                      ...p,
-                      subCategoryId: id,
-                      model,
-                      name: p.name || `${p.brandName} ${model}`.trim(),
-                    }));
-                    setErrors((p) => ({ ...p, subCategoryId: false, name: false }));
-                  }}
-                >
-                  <option value="">{form.categoryId ? "Select Model" : "Select Brand first"}</option>
-                  {safeSubCategories.map((s) => (
-                    <option key={s._id} value={s._id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {wrap(
-                "name",
-                "Product Name",
-                true,
-                <>
-                  <input
-                    className="pcm-input"
-                    list="pcm-product-names"
-                    placeholder="Select or type product name"
-
-                  />
-                  <datalist id="pcm-product-names">
-                    {productSuggestions.map((s) => (
-                      <option key={s} value={s} />
-                    ))}
-                  </datalist>
-                </>
-              )}
-            </div>
-            <div className="pcm-actions pcm-mt">{nextBtn}</div>
-          </Card>
-        ) : (
-          <Card title="Vehicle Type & Brand & Model">
-            <div className="pcm-summary">
-              {[
-                ["Vehicle Type", form.vehicleType],
-                ["Brand Name", form.brandName],
-                ["Category", catLabel],
-                ["Model", form.model],
-                ["Product Name", form.name],
-                ["Sub-Category", subCatLabel],
-                ["Sub-SubCategory", "-"],
-              ].map(([l, v]) => (
-                <div key={l}>
-                  <div className="pcm-summary-label">{l}</div>
-                  <div className="pcm-summary-value">{v || "-"}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
-        )}
-
-        {/* ---------- STEP 2 ---------- */}
-        {step === 2 && (
-          <Card title="Key Specs">
-            <div className="pcm-with-side">
-              <div className="pcm-grid-3">
-                {text("maxPower", "Max Power", { required: true, placeholder: "e.g. 197 hp" })}
-                {text("gvw", "GVW / GCW", { required: true, placeholder: "e.g. 16200 kg" })}
-                {select("bodyOption", "Body Option", OPT.bodyOption)}
-                {text("fuelTank", "Fuel Tank", { required: true, placeholder: "e.g. 185 Ltr" })}
-                {text("payload", "Payload", { required: true, placeholder: "e.g. 12070" })}
-                {select("chassisType", "Chassis Type", OPT.chassisType, { required: true })}
-              </div>
-              <div className="pcm-side">
-                <button type="button" className="pcm-btn pcm-btn-primary" onClick={() => addSpec("keySpecs")}>
-                  + Add Specs
-                </button>
-                {nextBtn}
-              </div>
-            </div>
-            <div className="pcm-grid-3 pcm-mt">
-              {select("fuelType", "Fuel Type", OPT.fuelType)}
-              {select("emissionNorms", "Emission Norms", OPT.emission)}
-              {text("kerbWeight", "Kerb Weight", { placeholder: "e.g. 4130 kg" })}
-            </div>
-            {renderSpecs("keySpecs")}
-          </Card>
-        )}
-
-        {/* ---------- STEP 3 ---------- */}
-        {step === 3 && (
-          <>
-            <Card title="Engine & Transmission" onAdd={() => addSpec("engine")}>
+      {String(form?.vehicleType || "").toLowerCase().includes("bus") ? (
+        <BusProductWizard
+          activeStep={step}
+          onStepChange={setStep}
+          vehicleType={form.vehicleType}
+          onVehicleTypeChange={handleVehicleTypeChange}
+          categories={categories}
+          subCategories={subCategories}
+          initialData={editItem}
+          isEdit={Boolean(editItem?._id || editItem?.id)}
+          onSubmitProduct={(busData) => handleWizardSave(busData, "Bus product")}
+        />
+      ) : String(form?.vehicleType || "").toLowerCase().includes("truck") ? (
+        <TruckProductWizard
+          activeStep={step}
+          onStepChange={setStep}
+          categories={categories}
+          subCategories={subCategories}
+          vehicleType={form.vehicleType}
+          onVehicleTypeChange={handleVehicleTypeChange}
+          initialData={editItem}
+          isEdit={Boolean(editItem?._id || editItem?.id)}
+          onSubmitProduct={(truckData) => handleWizardSave(truckData, "Truck product")}
+        />
+      ) : String(form?.vehicleType || "").toLowerCase().includes("bike") || String(form?.vehicleType || "").toLowerCase().includes("scooter") ? (
+        <BikeProductWizard
+          activeStep={step}
+          onStepChange={setStep}
+          categories={categories}
+          subCategories={subCategories}
+          vehicleType={form.vehicleType}
+          onVehicleTypeChange={handleVehicleTypeChange}
+          initialData={editItem}
+          isEdit={Boolean(editItem?._id || editItem?.id)}
+          onSubmitProduct={(bikeData) => handleWizardSave(bikeData, "Bike product")}
+        />
+      ) : String(form?.vehicleType || "").toLowerCase().includes("car") || String(form?.vehicleType || "").toLowerCase().includes("suv") ? (
+        <CarProductWizard
+          activeStep={step}
+          onStepChange={setStep}
+          categories={categories}
+          subCategories={subCategories}
+          vehicleType={form.vehicleType}
+          onVehicleTypeChange={handleVehicleTypeChange}
+          initialData={editItem}
+          isEdit={Boolean(editItem?._id || editItem?.id)}
+          onSubmitProduct={(carData) => handleWizardSave(carData, "Car product")}
+        />
+      ) : String(form?.vehicleType || "").toLowerCase().includes("commercial") || String(form?.vehicleType || "").toLowerCase().includes("van") ? (
+        <CommercialProductWizard
+          categories={categories}
+          subCategories={subCategories}
+          vehicleType={form.vehicleType}
+          onVehicleTypeChange={handleVehicleTypeChange}
+          initialData={editItem}
+          isEdit={Boolean(editItem?._id || editItem?.id)}
+          onSubmitProduct={(commData) => handleWizardSave(commData, "Commercial vehicle")}
+        />
+      ) : (
+        <div className="pcm-container">
+          {/* ---------- Vehicle / brand / model card (all steps) ---------- */}
+          {step === 1 ? (
+            <Card title="Vehicle Type & Brand & Model">
               <div className="pcm-grid-4">
-                {text("engine", "Engine", { required: true, placeholder: "e.g. H series, CRS" })}
-                {select("engineCylinders", "Engine Cylinders", OPT.cylinders)}
-                {text("gearBox", "Gear Box", { placeholder: "e.g. 6-Speed" })}
-                {select("transmission", "Transmission", OPT.transmission)}
-                {select("clutch", "Clutch", OPT.clutch)}
-                {select("emissionNorms", "Emission Norms", OPT.emission)}
-                {select("fuelType", "Fuel Type", OPT.fuelType)}
-              </div>
-              {renderSpecs("engine")}
-            </Card>
-
-            <Card title="Engine Output & Capacity">
-              <div className="pcm-grid-4">
-                {text("maxTorque", "Max Torque", { placeholder: "e.g. 700 Nm" })}
-                {text("maxPower", "Max Power", { placeholder: "e.g. 197 hp" })}
-                {text("fuelTank", "Fuel Tank Capacity", { placeholder: "e.g. 185 Ltr" })}
-                {toggle(
-                  "hasAltFuelTank",
-                  "Alternate Tank (optional)",
-                  <input
-                    className="pcm-input"
-                    placeholder="e.g. 239 Ltr"
-                    disabled={!form.hasAltFuelTank}
-                    value={form.altFuelTank}
-                    onChange={(e) => set("altFuelTank", e.target.value)}
-                  />
+                <VehicleSelector
+                  categories={categories}
+                  subCategories={subCategories}
+                  value={{ ...form, brandModel: form.model }}
+                  onChange={applyVehicle}
+                  fieldClassName="pcm-field"
+                  selectClassName="pcm-select"
+                />
+                {wrap(
+                  "name",
+                  "Product Name",
+                  true,
+                  <>
+                    <input
+                      className="pcm-input"
+                      list="pcm-product-names"
+                      placeholder="Select or type product name"
+                      value={form.name}
+                      onChange={(e) => set("name", e.target.value)}
+                    />
+                    <datalist id="pcm-product-names">
+                      {productSuggestions.map((s) => (
+                        <option key={s} value={s} />
+                      ))}
+                    </datalist>
+                  </>
                 )}
               </div>
+              <div className="pcm-actions pcm-mt">{nextBtn}</div>
             </Card>
-            {bottomActions}
-          </>
-        )}
+          ) : (
+            <Card title="Vehicle Type & Brand & Model">
+              <div className="pcm-summary">
+                {[
+                  ["Vehicle Type", form.vehicleType],
+                  ["Brand Name", form.brandName],
+                  ["Category", catLabel],
+                  ["Model", form.model],
+                  ["Product Name", form.name],
+                  ["Sub-Category", subCatLabel],
+                  ["Sub-SubCategory", "-"],
+                ].map(([l, v]) => (
+                  <div key={l}>
+                    <div className="pcm-summary-label">{l}</div>
+                    <div className="pcm-summary-value">{v || "-"}</div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
 
-        {/* ---------- STEP 4 ---------- */}
-        {step === 4 && (
-          <>
-            <Card title="Cabin Type & Seating Layout" onAdd={() => addSpec("cabin")}>
-              <div className="pcm-grid-4">
-                {select("cabinConfig", "Cabin Configuration", OPT.cabinConfig, { required: true })}
-                {wrap(
-                  "seatingLayout",
-                  "Seating Layout",
-                  false,
-                  <div className="pcm-layout-wrap">
-                    <select className="pcm-select" value={form.seatingLayout} onChange={(e) => set("seatingLayout", e.target.value)}>
-                      <option value="">Select</option>
-                      {OPT.seatingLayout.map((o) => (
+          {/* ---------- STEP 2 ---------- */}
+          {step === 2 && (
+            <Card title="Key Specs">
+              <div className="pcm-with-side">
+                <div className="pcm-grid-3">
+                  {text("maxPower", "Max Power", { required: true, placeholder: "e.g. 197 hp" })}
+                  {text("gvw", "GVW / GCW", { required: true, placeholder: "e.g. 16200 kg" })}
+                  {select("bodyOption", "Body Option", OPT.bodyOption)}
+                  {text("fuelTank", "Fuel Tank", { required: true, placeholder: "e.g. 185 Ltr" })}
+                  {text("payload", "Payload", { required: true, placeholder: "e.g. 12070" })}
+                  {select("chassisType", "Chassis Type", OPT.chassisType, { required: true })}
+                </div>
+                <div className="pcm-side">
+                  <button type="button" className="pcm-btn pcm-btn-primary" onClick={() => addSpec("keySpecs")}>
+                    + Add Specs
+                  </button>
+                  {nextBtn}
+                </div>
+              </div>
+              <div className="pcm-grid-3 pcm-mt">
+                {select("fuelType", "Fuel Type", OPT.fuelType)}
+                {select("emissionNorms", "Emission Norms", OPT.emission)}
+                {text("kerbWeight", "Kerb Weight", { placeholder: "e.g. 4130 kg" })}
+              </div>
+              {renderSpecs("keySpecs")}
+            </Card>
+          )}
+
+          {/* ---------- STEP 3 ---------- */}
+          {step === 3 && (
+            <>
+              <Card title="Engine & Transmission" onAdd={() => addSpec("engine")}>
+                <div className="pcm-grid-4">
+                  {text("engine", "Engine", { required: true, placeholder: "e.g. H series, CRS" })}
+                  {select("engineCylinders", "Engine Cylinders", OPT.cylinders)}
+                  {text("gearBox", "Gear Box", { placeholder: "e.g. 6-Speed" })}
+                  {select("transmission", "Transmission", OPT.transmission)}
+                  {select("clutch", "Clutch", OPT.clutch)}
+                  {select("emissionNorms", "Emission Norms", OPT.emission)}
+                  {select("fuelType", "Fuel Type", OPT.fuelType)}
+                </div>
+                {renderSpecs("engine")}
+              </Card>
+
+              <Card title="Engine Output & Capacity">
+                <div className="pcm-grid-4">
+                  {text("maxTorque", "Max Torque", { placeholder: "e.g. 700 Nm" })}
+                  {text("maxPower", "Max Power", { placeholder: "e.g. 197 hp" })}
+                  {text("fuelTank", "Fuel Tank Capacity", { placeholder: "e.g. 185 Ltr" })}
+                  {toggle(
+                    "hasAltFuelTank",
+                    "Alternate Tank (optional)",
+                    <input
+                      className="pcm-input"
+                      placeholder="e.g. 239 Ltr"
+                      disabled={!form.hasAltFuelTank}
+                      value={form.altFuelTank}
+                      onChange={(e) => set("altFuelTank", e.target.value)}
+                    />
+                  )}
+                </div>
+              </Card>
+              {bottomActions}
+            </>
+          )}
+
+          {/* ---------- STEP 4 ---------- */}
+          {step === 4 && (
+            <>
+              <Card title="Cabin Type & Seating Layout" onAdd={() => addSpec("cabin")}>
+                <div className="pcm-grid-4">
+                  {select("cabinConfig", "Cabin Configuration", OPT.cabinConfig, { required: true })}
+                  {wrap(
+                    "seatingLayout",
+                    "Seating Layout",
+                    false,
+                    <div className="pcm-layout-wrap">
+                      <select className="pcm-select" value={form.seatingLayout} onChange={(e) => set("seatingLayout", e.target.value)}>
+                        <option value="">Select</option>
+                        {OPT.seatingLayout.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                      <SeatPreview layout={form.seatingLayout} />
+                    </div>
+                  )}
+                  {select("seatType", "Seat Type", OPT.seatType)}
+                  {select("acType", "AC / Non-AC", OPT.acType)}
+                </div>
+                {renderSpecs("cabin")}
+              </Card>
+
+              <Card title="Capacity & Count Details">
+                <div className="pcm-grid-4">
+                  {showSeater && text("seatingCapacity", "Seating Capacity", { placeholder: "e.g. 32+D" })}
+                  {showBerth && text("lowerBerthCount", "Lower Berth Count", { type: "number", placeholder: "0" })}
+                  {showBerth && text("upperBerthCount", "Upper Berth Count", { type: "number", placeholder: "0" })}
+                  {text("luggageBootCapacity", "Luggage Boot Capacity", { placeholder: "e.g. 5 cu.m" })}
+                </div>
+
+                <h4 className="pcm-subtitle pcm-mt">Amenities</h4>
+                <div className="pcm-grid-4">
+                  {toggle(
+                    "hasToilet",
+                    "Toilet / Washroom",
+                    <select
+                      className="pcm-select"
+                      value={form.toiletWashroom}
+                      disabled={!form.hasToilet}
+                      onChange={(e) => set("toiletWashroom", e.target.value)}
+                    >
+                      {OPT.toilet.map((o) => (
                         <option key={o} value={o}>
                           {o}
                         </option>
                       ))}
                     </select>
-                    <SeatPreview layout={form.seatingLayout} />
-                  </div>
-                )}
-                {select("seatType", "Seat Type", OPT.seatType)}
-                {select("acType", "AC / Non-AC", OPT.acType)}
-              </div>
-              {renderSpecs("cabin")}
-            </Card>
-
-            <Card title="Capacity & Count Details">
-              <div className="pcm-grid-4">
-                {showSeater && text("seatingCapacity", "Seating Capacity", { placeholder: "e.g. 32+D" })}
-                {showBerth && text("lowerBerthCount", "Lower Berth Count", { type: "number", placeholder: "0" })}
-                {showBerth && text("upperBerthCount", "Upper Berth Count", { type: "number", placeholder: "0" })}
-                {text("luggageBootCapacity", "Luggage Boot Capacity", { placeholder: "e.g. 5 cu.m" })}
-              </div>
-
-              <h4 className="pcm-subtitle pcm-mt">Amenities</h4>
-              <div className="pcm-grid-4">
-                {toggle(
-                  "hasToilet",
-                  "Toilet / Washroom",
-                  <select
-                    className="pcm-select"
-                    value={form.toiletWashroom}
-                    disabled={!form.hasToilet}
-                    onChange={(e) => set("toiletWashroom", e.target.value)}
-                  >
-                    {OPT.toilet.map((o) => (
-                      <option key={o} value={o}>
-                        {o}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <div className="pcm-checks pcm-mt">{CABIN_CHECKS.map(([k, l]) => check(k, l))}</div>
-            </Card>
-            {bottomActions}
-          </>
-        )}
-
-        {/* ---------- STEP 5 ---------- */}
-        {step === 5 && (
-          <>
-            <Card title="Performance, Safety & Comfort" onAdd={() => addSpec("safety")}>
-              <div className="pcm-grid-4">
-                {select("suspensionType", "Suspension Type", OPT.suspension)}
-                {select("brakingSystem", "Braking System", OPT.braking)}
-                {select("powerSteering", "Power Steering", OPT.yesNo)}
-                {toggle(
-                  "parkingBrakes",
-                  "Parking Brakes",
-                  <select
-                    className="pcm-select"
-                    value={form.parkingBrakeType}
-                    disabled={!form.parkingBrakes}
-                    onChange={(e) => set("parkingBrakeType", e.target.value)}
-                  >
-                    <option value="">Type</option>
-                    {OPT.parkingBrake.map((o) => (
-                      <option key={o} value={o}>
-                        {o}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </div>
-              <div className="pcm-checks pcm-mt">
-                {check("abs", "ABS")}
-                {check("airConditioning", "Air Conditioning")}
-                {check("rearViewCamera", "Rear View Camera")}
-                {check("seatBelts", "Seat Belts")}
-              </div>
-              {renderSpecs("safety")}
-            </Card>
-
-            <Card title="Safety & Comfort">
-              <div className="pcm-grid-4">
-                {select("frontBrakes", "Front Brakes", OPT.frontBrakes)}
-                {select("rearBrakes", "Rear Brakes", OPT.rearBrakes)}
-                {toggle("tubelessTyres", "Tubeless Tyres")}
-                {toggle("firstAidKit", "First Aid Kit")}
-                {select("frontSuspension", "Front Suspension", OPT.frontSusp)}
-                {select("rearSuspension", "Rear Suspension", OPT.rearSusp)}
-                {select("rearAxle", "Rear Axle", OPT.rearAxle)}
-                {select("hatrack", "Hatrack", OPT.yesNo)}
-              </div>
-            </Card>
-
-            <Card title="Electrics & Mechanicals">
-              <div className="pcm-grid-4">
-                {select("driverDisplay", "Driver Information Display", OPT.display)}
-                {select("adjustableDriverSeat", "Adjustable Driver Seat", OPT.yesNo)}
-                {select("passengerDoor", "Passenger Door", OPT.passengerDoor)}
-                {text("battery", "Battery", { placeholder: "e.g. 24V - 150Ah" })}
-                {toggle("emergencyExit", "Emergency Exit")}
-                {select("lights", "Lights", OPT.lights)}
-                {text("alternator", "Alternator", { placeholder: "e.g. 85 Amps" })}
-                {select("sideWindows", "Side Windows", OPT.yesNo)}
-                {select("luggageBoot", "Luggage Boot", OPT.yesNo)}
-                {text("groundClearance", "Ground Clearance", { placeholder: "e.g. 220 mm" })}
-                {text("turningCircleRadius", "Turning Circle Radius", { placeholder: "e.g. 9.5 m" })}
-              </div>
-            </Card>
-            {bottomActions}
-          </>
-        )}
-
-        {/* ---------- STEP 6 ---------- */}
-        {step === 6 && (
-          <>
-            <Card title="Media Upload">
-              <div className="pcm-grid-3">
-                <DropZone
-                  label="Featured Image"
-                  required
-                  error={errors.featuredImage}
-                  urls={form.featuredImage ? [form.featuredImage] : []}
-                  multiple={false}
-                  onFiles={(f) => uploadFiles(f.slice(0, 1), "featuredImage", false)}
-                  onRemove={() => set("featuredImage", "")}
-                />
-                <DropZone
-                  label="Interior Gallery"
-                  urls={form.interiorGallery}
-                  multiple
-                  onFiles={(f) => uploadFiles(f, "interiorGallery", true)}
-                  onRemove={(i) => set("interiorGallery", form.interiorGallery.filter((_, x) => x !== i))}
-                />
-                <DropZone
-                  label="Exterior Gallery"
-                  urls={form.exteriorGallery}
-                  multiple
-                  onFiles={(f) => uploadFiles(f, "exteriorGallery", true)}
-                  onRemove={(i) => set("exteriorGallery", form.exteriorGallery.filter((_, x) => x !== i))}
-                />
-              </div>
-              <p className="pcm-note">Allowed file formats: JPG, PNG. Aspect ratio 16:9 recommended.</p>
-            </Card>
-
-            <Card title="Physical Dimensions">
-              <div className="pcm-grid-4">
-                {text("wheelbase", "Wheelbase (mm)", { required: true, placeholder: "e.g. 5340" })}
-                {text("length", "Overall Length (mm)", { required: true, placeholder: "e.g. 10800" })}
-                {text("frontOverhang", "Front Overhang (mm)", { placeholder: "e.g. 1820" })}
-                {text("rearOverhang", "Rear Overhang (mm)", { placeholder: "e.g. 3210" })}
-                {text("width", "Overall Width (mm)", { placeholder: "e.g. 2550" })}
-                {text("height", "Overall Height (mm)", { placeholder: "e.g. 3450" })}
-                {select("frontTyre", "Front Tyre", OPT.tyres, { required: true })}
-                {select("rearTyre", "Rear Tyre", OPT.tyres, { required: true })}
-              </div>
-            </Card>
-
-            <Card title="Pricing & Description">
-              <div className="pcm-grid-4">
-                {text("price", "Price (₹)", { type: "number", placeholder: "e.g. 2450000" })}
-                {text("colorName", "Color Name", { placeholder: "e.g. White, Blue" })}
-                {wrap(
-                  "colorCode",
-                  "Color Code",
-                  false,
-                  <input
-                    className="pcm-input"
-                    type="color"
-                    value={form.colorCode}
-                    onChange={(e) => set("colorCode", e.target.value)}
-                  />
-                )}
-              </div>
-              <div className={`pcm-field pcm-mt ${errors.description ? "has-error" : ""}`}>
-                <label className="pcm-label">
-                  Description<span className="pcm-req">*</span>
-                </label>
-                <textarea
-                  className="pcm-textarea"
-                  rows={3}
-                  placeholder="Enter product description"
-                  value={form.description}
-                  onChange={(e) => set("description", e.target.value)}
-                />
-                {errors.description && <span className="pcm-error-text">Description is required</span>}
-              </div>
-            </Card>
-
-            <Card title="Approval & Finalize">
-              <div className={`pcm-approval ${termsError ? "has-error" : ""}`}>
-                <label className="pcm-check">
-                  <input
-                    type="checkbox"
-                    checked={terms}
-                    onChange={(e) => {
-                      setTerms(e.target.checked);
-                      setTermsError(false);
-                    }}
-                  />
-                  <span>Accept Terms and Conditions &amp; Compliance Checks</span>
-                </label>
-                <div className="pcm-actions">
-                  <button type="button" className="pcm-btn pcm-btn-ghost" onClick={goBack}>
-                    Back
-                  </button>
-                  <button type="button" className="pcm-btn pcm-btn-primary" disabled={loading} onClick={() => handleSubmit("draft")}>
-                    Save Draft
-                  </button>
-                  <button type="button" className="pcm-btn pcm-btn-gold" disabled={loading} onClick={() => handleSubmit("active")}>
-                    {loading ? "Publishing..." : "Publish Product"}
-                  </button>
+                  )}
                 </div>
-              </div>
-            </Card>
-          </>
-        )}
-      </div>
+                <div className="pcm-checks pcm-mt">{CABIN_CHECKS.map(([k, l]) => check(k, l))}</div>
+              </Card>
+              {bottomActions}
+            </>
+          )}
+
+          {/* ---------- STEP 5 ---------- */}
+          {step === 5 && (
+            <>
+              <Card title="Performance, Safety & Comfort" onAdd={() => addSpec("safety")}>
+                <div className="pcm-grid-4">
+                  {select("suspensionType", "Suspension Type", OPT.suspension)}
+                  {select("brakingSystem", "Braking System", OPT.braking)}
+                  {select("powerSteering", "Power Steering", OPT.yesNo)}
+                  {toggle(
+                    "parkingBrakes",
+                    "Parking Brakes",
+                    <select
+                      className="pcm-select"
+                      value={form.parkingBrakeType}
+                      disabled={!form.parkingBrakes}
+                      onChange={(e) => set("parkingBrakeType", e.target.value)}
+                    >
+                      <option value="">Type</option>
+                      {OPT.parkingBrake.map((o) => (
+                        <option key={o} value={o}>
+                          {o}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+                <div className="pcm-checks pcm-mt">
+                  {check("abs", "ABS")}
+                  {check("airConditioning", "Air Conditioning")}
+                  {check("rearViewCamera", "Rear View Camera")}
+                  {check("seatBelts", "Seat Belts")}
+                </div>
+                {renderSpecs("safety")}
+              </Card>
+
+              <Card title="Safety & Comfort">
+                <div className="pcm-grid-4">
+                  {select("frontBrakes", "Front Brakes", OPT.frontBrakes)}
+                  {select("rearBrakes", "Rear Brakes", OPT.rearBrakes)}
+                  {toggle("tubelessTyres", "Tubeless Tyres")}
+                  {toggle("firstAidKit", "First Aid Kit")}
+                  {select("frontSuspension", "Front Suspension", OPT.frontSusp)}
+                  {select("rearSuspension", "Rear Suspension", OPT.rearSusp)}
+                  {select("rearAxle", "Rear Axle", OPT.rearAxle)}
+                  {select("hatrack", "Hatrack", OPT.yesNo)}
+                </div>
+              </Card>
+
+              <Card title="Electrics & Mechanicals">
+                <div className="pcm-grid-4">
+                  {select("driverDisplay", "Driver Information Display", OPT.display)}
+                  {select("adjustableDriverSeat", "Adjustable Driver Seat", OPT.yesNo)}
+                  {select("passengerDoor", "Passenger Door", OPT.passengerDoor)}
+                  {text("battery", "Battery", { placeholder: "e.g. 24V - 150Ah" })}
+                  {toggle("emergencyExit", "Emergency Exit")}
+                  {select("lights", "Lights", OPT.lights)}
+                  {text("alternator", "Alternator", { placeholder: "e.g. 85 Amps" })}
+                  {select("sideWindows", "Side Windows", OPT.yesNo)}
+                  {select("luggageBoot", "Luggage Boot", OPT.yesNo)}
+                  {text("groundClearance", "Ground Clearance", { placeholder: "e.g. 220 mm" })}
+                  {text("turningCircleRadius", "Turning Circle Radius", { placeholder: "e.g. 9.5 m" })}
+                </div>
+              </Card>
+              {bottomActions}
+            </>
+          )}
+
+          {/* ---------- STEP 6 ---------- */}
+          {step === 6 && (
+            <>
+              <Card title="Media Upload">
+                <div className="pcm-grid-3">
+                  <DropZone
+                    label="Featured Image"
+                    required
+                    error={errors.featuredImage}
+                    urls={form.featuredImage ? [form.featuredImage] : []}
+                    multiple={false}
+                    onFiles={(f) => uploadFiles(f.slice(0, 1), "featuredImage", false)}
+                    onRemove={() => set("featuredImage", "")}
+                  />
+                  <DropZone
+                    label="Interior Gallery"
+                    urls={form.interiorGallery}
+                    multiple
+                    onFiles={(f) => uploadFiles(f, "interiorGallery", true)}
+                    onRemove={(i) => set("interiorGallery", form.interiorGallery.filter((_, x) => x !== i))}
+                  />
+                  <DropZone
+                    label="Exterior Gallery"
+                    urls={form.exteriorGallery}
+                    multiple
+                    onFiles={(f) => uploadFiles(f, "exteriorGallery", true)}
+                    onRemove={(i) => set("exteriorGallery", form.exteriorGallery.filter((_, x) => x !== i))}
+                  />
+                </div>
+                <p className="pcm-note">Allowed file formats: JPG, PNG. Aspect ratio 16:9 recommended.</p>
+              </Card>
+
+              <Card title="Physical Dimensions">
+                <div className="pcm-grid-4">
+                  {text("wheelbase", "Wheelbase (mm)", { required: true, placeholder: "e.g. 5340" })}
+                  {text("length", "Overall Length (mm)", { required: true, placeholder: "e.g. 10800" })}
+                  {text("frontOverhang", "Front Overhang (mm)", { placeholder: "e.g. 1820" })}
+                  {text("rearOverhang", "Rear Overhang (mm)", { placeholder: "e.g. 3210" })}
+                  {text("width", "Overall Width (mm)", { placeholder: "e.g. 2550" })}
+                  {text("height", "Overall Height (mm)", { placeholder: "e.g. 3450" })}
+                  {select("frontTyre", "Front Tyre", OPT.tyres, { required: true })}
+                  {select("rearTyre", "Rear Tyre", OPT.tyres, { required: true })}
+                </div>
+              </Card>
+
+              <Card title="Pricing & Description">
+                <div className="pcm-grid-4">
+                  {text("price", "Price (₹)", { type: "number", placeholder: "e.g. 2450000" })}
+                  {text("colorName", "Color Name", { placeholder: "e.g. White, Blue" })}
+                  {wrap(
+                    "colorCode",
+                    "Color Code",
+                    false,
+                    <input
+                      className="pcm-input"
+                      type="color"
+                      value={form.colorCode}
+                      onChange={(e) => set("colorCode", e.target.value)}
+                    />
+                  )}
+                </div>
+                <div className={`pcm-field pcm-mt ${errors.description ? "has-error" : ""}`}>
+                  <label className="pcm-label">
+                    Description<span className="pcm-req">*</span>
+                  </label>
+                  <textarea
+                    className="pcm-textarea"
+                    rows={3}
+                    placeholder="Enter product description"
+                    value={form.description}
+                    onChange={(e) => set("description", e.target.value)}
+                  />
+                  {errors.description && <span className="pcm-error-text">Description is required</span>}
+                </div>
+              </Card>
+
+              <Card title="Approval & Finalize">
+                <div className={`pcm-approval ${termsError ? "has-error" : ""}`}>
+                  <label className="pcm-check">
+                    <input
+                      type="checkbox"
+                      checked={terms}
+                      onChange={(e) => {
+                        setTerms(e.target.checked);
+                        setTermsError(false);
+                      }}
+                    />
+                    <span>Accept Terms and Conditions &amp; Compliance Checks</span>
+                  </label>
+                  <div className="pcm-actions">
+                    <button type="button" className="pcm-btn pcm-btn-ghost" onClick={goBack}>
+                      Back
+                    </button>
+                    <button type="button" className="pcm-btn pcm-btn-primary" disabled={loading} onClick={() => handleSubmit("draft")}>
+                      Save Draft
+                    </button>
+                    <button type="button" className="pcm-btn pcm-btn-gold" disabled={loading} onClick={() => handleSubmit("active")}>
+                      {loading ? "Publishing..." : "Publish Product"}
+                    </button>
+                  </div>
+                </div>
+              </Card>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

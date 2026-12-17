@@ -1,20 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getActiveSubscription } from '../../lib/subscriptionPlan';
 
 export default function Subscription({ flashSaved, accountType = '', onPayPlan }) {
-  const [selectedPlan, setSelectedPlan] = useState('starter');
+  const [activeSub, setActiveSub] = useState(() => getActiveSubscription());
+  const [selectedPlan, setSelectedPlan] = useState(() => getActiveSubscription()?.id || '');
   const isPrimary = String(accountType).toLowerCase().includes('primary') || String(accountType).toLowerCase().includes('commercial');
-  const goPay = (id, name, price) => {
+
+  useEffect(() => {
+    const sync = () => {
+      const sub = getActiveSubscription();
+      setActiveSub(sub);
+      if (sub?.id) setSelectedPlan(sub.id);
+    };
+    window.addEventListener('sart_subscription_updated', sync);
+    return () => window.removeEventListener('sart_subscription_updated', sync);
+  }, []);
+
+  const goPay = (id, name, price, vehicleLimit) => {
     setSelectedPlan(id);
-    if (onPayPlan) onPayPlan({ id, name, price });
+    if (onPayPlan) onPayPlan({ id, name, price, vehicleLimit });
     else if (flashSaved) flashSaved(`${name} selected!`);
   };
 
   if (isPrimary) {
     return (
       <div className="max-w-5xl mx-auto space-y-5">
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-          <span>🏢</span>
-          <span>Authorized Dealers, Showroom Owners &amp; Registered Organizations Only — Add Brand-New Vehicles, Bikes, Cars, Buses &amp; Heavy Trucks • GSTIN Required</span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700">
+          <div className="flex items-center gap-2">
+            <span>🏢</span>
+            <span>Authorized Dealers, Showroom Owners &amp; Registered Organizations Only — Add Brand-New Vehicles, Bikes, Cars, Buses &amp; Heavy Trucks • GSTIN Required</span>
+          </div>
+          {activeSub && (
+            <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">
+              Active: {activeSub.name} ({activeSub.price}) • {activeSub.vehicleLimit === null ? 'Unlimited Vehicles' : `Up to ${activeSub.vehicleLimit} Vehicles`}
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -46,7 +66,7 @@ export default function Subscription({ flashSaved, accountType = '', onPayPlan }
             </div>
             <button
               type="button"
-              onClick={() => goPay('dealer', 'Dealer Starter', '₹1,499 / month')}
+              onClick={() => goPay('dealer', 'Dealer Starter', '₹1,499 / month', 15)}
               className="mt-6 w-full py-2.5 rounded-xl text-xs font-semibold border border-slate-700 bg-white/5 text-slate-200 hover:bg-white/10 transition-all cursor-pointer"
             >
               {selectedPlan === 'dealer' ? 'Current Plan' : 'Subscribe Dealer • Click to Pay'}
@@ -88,7 +108,7 @@ export default function Subscription({ flashSaved, accountType = '', onPayPlan }
             </div>
             <button
               type="button"
-              onClick={() => goPay('pro', 'Business Pro', '₹2,999 / month')}
+              onClick={() => goPay('pro', 'Business Pro', '₹2,999 / month', 50)}
               className="mt-6 w-full py-2.5 rounded-xl bg-white text-indigo-900 text-xs font-bold hover:bg-indigo-50 transition-all cursor-pointer"
             >
               {selectedPlan === 'pro' ? 'Current Plan' : 'Subscribe Pro • Click to Pay'}
@@ -130,7 +150,7 @@ export default function Subscription({ flashSaved, accountType = '', onPayPlan }
             </div>
             <button
               type="button"
-              onClick={() => goPay('enterprise', 'Enterprise Org', '₹5,999 / month')}
+              onClick={() => goPay('enterprise', 'Enterprise Org', '₹5,999 / month', null)}
               className="mt-6 w-full py-2.5 rounded-xl bg-white text-indigo-950 text-xs font-bold hover:bg-indigo-50 transition-all cursor-pointer"
             >
               {selectedPlan === 'enterprise' ? 'Current Plan' : 'Subscribe Enterprise • Click to Pay'}

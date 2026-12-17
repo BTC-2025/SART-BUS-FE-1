@@ -1,0 +1,1547 @@
+/* ==========================================================================
+   RENTAL VEHICLES ENTERPRISE DESIGN SYSTEM
+   Matches User's Dashboard and Add Vehicle Modal Images
+   ========================================================================== */
+
+/* Main Navbar - Deep Indigo Blue matching Screenshot 2 */
+.sart-rental-nav-wrapper {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+}
+
+.rental-main-navbar {
+  height: 60px;
+  background: #003087;
+  /* Official deep royal blue from Screenshot 2 */
+  background: linear-gradient(90deg, #022b7a 0%, #083c9e 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  color: #ffffff;
+}
+
+.rental-brand-area {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.rental-logo-box {
+  display: flex;
+  align-items: center;
+}
+
+.rental-brand-logo-img {
+  height: 44px;
+  width: auto;
+  max-width: 175px;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+.rental-location-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: all 0.2s;
+}
+
+.rental-location-pill:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.rental-location-pill .caret-icon {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.rental-nav-center-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rental-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.rental-nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rental-nav-link.active {
+  background: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.rental-nav-link.disabled-tab {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.rental-profile-wrapper {
+  position: relative;
+}
+
+.rental-profile-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.avatar-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #1e3a8a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.avatar-circle.lg {
+  width: 50px;
+  height: 50px;
+  font-size: 20px;
+  margin: 0 auto 8px;
+}
+
+.owner-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rental-profile-dropdown {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  width: 250px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e2e8f0;
+  padding: 16px;
+  z-index: 1000;
+}
+
+.profile-dropdown-header {
+  text-align: center;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.profile-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.profile-email {
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+.badge-verified {
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.profile-dropdown-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dropdown-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown-item.danger {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+/* ==========================================================================
+   METRICS GRID SECTION (Top Cards from Screenshot 2)
+   ========================================================================== */
+.rental-dashboard-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.rental-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.metric-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.metric-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.metric-main-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 6px 0 4px 0;
+}
+
+.metric-subtext {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.metric-subtext.positive {
+  color: #16a34a;
+}
+
+.metric-subtext.muted {
+  color: #64748b;
+}
+
+.trial-card .trial-content-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.btn-upgrade-pro {
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3);
+  transition: all 0.2s;
+}
+
+.btn-upgrade-pro:hover {
+  background: #d97706;
+}
+
+/* ==========================================================================
+   CHARTS SECTION (Trends, Donut, Ranking from Screenshot 2)
+   ========================================================================== */
+.rental-charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.chart-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.chart-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+}
+
+.chart-subtitle {
+  font-size: 12px;
+  color: #64748b;
+}
+
+.chart-header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.chart-legends {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: #475569;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.legend-dot.blue {
+  background: #1e40af;
+}
+
+.legend-dot.yellow {
+  background: #f59e0b;
+}
+
+.chart-period-select {
+  padding: 4px 8px;
+  font-size: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: #334155;
+  background: #ffffff;
+}
+
+.chart-svg-container {
+  width: 100%;
+  height: 160px;
+}
+
+.chart-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.donut-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 140px;
+  margin: 8px 0;
+}
+
+.donut-svg {
+  width: 130px;
+  height: 130px;
+}
+
+.donut-legends {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.rank-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rank-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.rank-bar-bg {
+  width: 100%;
+  height: 20px;
+  background: #f1f5f9;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.rank-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+}
+
+.rank-bar-fill.blue {
+  background: #2563eb;
+}
+
+.rank-bar-fill.yellow {
+  background: #f59e0b;
+}
+
+.rank-scale-nums {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #94a3b8;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 6px;
+  margin-top: 4px;
+}
+
+/* ==========================================================================
+   CONTROLS TOOLBAR & PILLS (Screenshot 2 middle)
+   ========================================================================== */
+.rental-controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+.controls-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 14px;
+  width: 240px;
+}
+
+.search-input-wrapper i {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.search-input-wrapper input {
+  border: none;
+  outline: none;
+  font-size: 13px;
+  width: 100%;
+}
+
+.dropdown-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.dropdown-filter select {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+}
+
+.btn-add-vehicle-main {
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+  transition: all 0.2s;
+}
+
+.btn-add-vehicle-main:hover {
+  background: #1e40af;
+  transform: translateY(-1px);
+}
+
+.rental-filter-pills-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 12px;
+}
+
+.pills-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.filter-pill-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.filter-pill-btn:hover {
+  background: #f1f5f9;
+}
+
+.filter-pill-btn.active {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+  font-weight: 700;
+}
+
+.right-toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Switch Styles */
+.simple-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 22px;
+}
+
+.simple-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider.round {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #cbd5e1;
+  transition: .3s;
+  border-radius: 24px;
+}
+
+.slider.round:before {
+  position: absolute;
+  content: "";
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+.simple-switch input:checked+.slider {
+  background-color: #2563eb;
+}
+
+.simple-switch input:checked+.slider.green {
+  background-color: #16a34a;
+}
+
+.simple-switch input:checked+.slider:before {
+  transform: translateX(22px);
+}
+
+/* ==========================================================================
+   FLEET CARD ROW (Exact Tata Nexon design from Screenshot 2)
+   ========================================================================== */
+.fleet-cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fleet-listing-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: 200px 1.5fr 1.8fr;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease;
+}
+
+.fleet-listing-card:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.fleet-card-img-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120px;
+  background: #f8fafc;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fleet-vehicle-thumbnail {
+  max-width: 100%;
+  max-height: 110px;
+  object-fit: contain;
+}
+
+.fleet-card-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fleet-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vehicle-type-icon {
+  color: #2563eb;
+  font-size: 17px;
+}
+
+.fleet-vehicle-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.verified-badge {
+  color: #2563eb;
+  font-size: 15px;
+}
+
+.fleet-specs-line {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.fleet-meta-details {
+  font-size: 12.5px;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fleet-card-actions-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.fleet-pricing-area {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pricing-title-label {
+  font-size: 13px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.pricing-values-label {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.fleet-status-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-text-pill {
+  padding: 3px 10px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.status-text-pill.available {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-text-pill.on-trip {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.fleet-card-btn-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.action-pill-btn {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+}
+
+.action-pill-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.no-vehicles-empty {
+  background: #ffffff;
+  border: 2px dashed #cbd5e1;
+  border-radius: 14px;
+  padding: 40px;
+  text-align: center;
+}
+
+.empty-icon {
+  font-size: 40px;
+  color: #94a3b8;
+  margin-bottom: 12px;
+}
+
+/* ==========================================================================
+   ADD VEHICLE MODAL (Exact design from Screenshot 1)
+   ========================================================================== */
+.add-vehicle-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.add-vehicle-modal-box {
+  background: #ffffff;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 950px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+}
+
+.add-vehicle-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.add-vehicle-modal-header h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.2px;
+  margin: 0;
+}
+
+.add-vehicle-modal-header .close-btn {
+  background: transparent;
+  border: none;
+  font-size: 18px;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.add-vehicle-form {
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-section-title {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Step 1: Master Big Toggle */
+.master-toggle-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.master-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.master-toggle-btn.active-car {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.master-toggle-btn.active-bike {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.form-row-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.form-row-grid.three-col {
+  grid-template-columns: 1fr 1fr 1.2fr;
+}
+
+.form-row-grid.four-col {
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+}
+
+.form-row-grid.five-col {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.form-row-grid.two-col {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.form-field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.form-field input,
+.form-field select {
+  height: 38px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #0f172a;
+  background: #ffffff;
+  outline: none;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: #2563eb;
+}
+
+.number-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  height: 38px;
+  background: #f8fafc;
+}
+
+.number-stepper button {
+  width: 36px;
+  height: 100%;
+  border: none;
+  background: transparent;
+  font-size: 16px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+}
+
+.number-stepper .count-num {
+  flex: 1;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.input-with-addon {
+  display: flex;
+  align-items: center;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  height: 38px;
+  padding-right: 10px;
+  background: #ffffff;
+}
+
+.input-with-addon input {
+  border: none;
+  outline: none;
+  height: 100%;
+  padding: 0 10px;
+  width: 100%;
+}
+
+.input-addon {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.checkbox-items-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 38px;
+  flex-wrap: wrap;
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.pricing-checkboxes {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.toggle-field .switch-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+}
+
+.switch-slider {
+  position: relative;
+  width: 40px;
+  height: 20px;
+  background: #cbd5e1;
+  border-radius: 20px;
+  cursor: pointer;
+  display: inline-block;
+  transition: 0.3s;
+}
+
+.switch-toggle input {
+  display: none;
+}
+
+.switch-slider:before {
+  content: '';
+  position: absolute;
+  height: 14px;
+  width: 14px;
+  left: 3px;
+  bottom: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+.switch-toggle input:checked+.switch-slider {
+  background: #16a34a;
+}
+
+.switch-toggle input:checked+.switch-slider:before {
+  transform: translateX(20px);
+}
+
+.switch-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+}
+
+/* Upload Strip */
+.media-doc-upload-strip {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.upload-pill-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.upload-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.upload-btn-chip {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d4ed8;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.upload-btn-chip:hover {
+  background: #eff6ff;
+}
+
+.expiry-group .expiry-input {
+  width: 120px;
+  height: 30px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.add-vehicle-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+}
+
+.btn-draft {
+  background: #ffffff;
+  border: 1px solid #2563eb;
+  color: #2563eb;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-publish {
+  background: #1d4ed8;
+  border: none;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 8px 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.3);
+}
+
+.btn-publish:hover {
+  background: #1e40af;
+}
+
+/* ==========================================================================
+   RESPONSIVENESS (Laptops, Desktops, Tablets & Mobile)
+   ========================================================================== */
+@media (max-width: 1200px) {
+  .rental-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .rental-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fleet-listing-card {
+    grid-template-columns: 160px 1.2fr 1.5fr;
+  }
+
+  .rental-controls-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 992px) {
+  .rental-main-split-layout {
+    flex-direction: column;
+  }
+
+  .rental-filter-sidebar {
+    width: 100%;
+    min-width: 100%;
+  }
+
+  .rental-controls-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .controls-left {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .search-input-wrapper {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .controls-right {
+    width: 100%;
+  }
+
+  .btn-add-vehicle-main {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .rental-filter-pills-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .pills-group {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .rental-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fleet-listing-card {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .fleet-card-img-col {
+    width: 100%;
+    height: 180px;
+  }
+
+  .fleet-vehicle-thumbnail {
+    max-height: 160px;
+  }
+
+  .fleet-card-actions-col {
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .fleet-card-btn-strip {
+    flex-wrap: wrap;
+  }
+
+  .form-row-grid.three-col,
+  .form-row-grid.four-col,
+  .form-row-grid.five-col {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* ==========================================================================
+   RENTAL MAIN SPLIT LAYOUT (Left: Filter Sidebar, Right: Showcases & Fleet)
+   ========================================================================== */
+.rental-main-split-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  width: 100%;
+}
+
+.rental-main-content-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 992px) {
+  .rental-main-split-layout {
+    flex-direction: column;
+  }
+
+  .rental-filter-sidebar {
+    width: 100%;
+    min-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   SPECIAL RENTAL SHOWCASE CARDS (Toyota Alphard, Porsche 911, Rolls-Royce Dawn)
+   Matches user reference image with crisp white cards, clean titles,
+   side car profile, and bottom spec icons (Seats, Transmission, Speed)
+   ========================================================================== */
+.special-rental-showcase-container {
+  width: 100%;
+  margin: 18px 0 24px 0;
+}
+
+.special-rental-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 992px) {
+  .special-rental-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.special-car-card {
+  background: #ffffff;
+  border-radius: 18px;
+  border: 1px solid #e5e7eb;
+  padding: 24px 22px 18px 22px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-height: 290px;
+}
+
+.special-car-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+}
+
+.special-car-header {
+  margin-bottom: 8px;
+}
+
+.special-car-name {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.3px;
+}
+
+.special-car-category {
+  font-size: 14px;
+  color: #6b7280;
+  font-weight: 500;
+  display: inline-block;
+}
+
+.special-car-img-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0 14px 0;
+  min-height: 140px;
+}
+
+.special-car-img {
+  max-width: 100%;
+  max-height: 140px;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.06));
+  transition: transform 0.25s ease;
+}
+
+.special-car-card:hover .special-car-img {
+  transform: scale(1.03);
+}
+
+.special-car-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #f3f4f6;
+  color: #4b5563;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.special-car-footer .spec-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #374151;
+}
+
+.special-car-footer .spec-badge i {
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+/* ============================================================================
+   ADD NEW VEHICLE FORM STYLING - EXACT MATCH TO IMAGE 1
+   ============================================================================ */
+
+.custom-form-section-title {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin: 22px 0 16px 0;
+  position: relative;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e8f0;
+  display: block;
+}
+
+.custom-form-section-title:first-of-type {
+  margin-top: 0;
+}
+
+.custom-form-section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 32px;
+  height: 2.5px;
+  background: #2563eb;
+  border-radius: 2px;
+}
+
+.custom-form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.custom-form-input {
+  height: 42px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  color: #0f172a;
+  background: #ffffff;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+}
+
+.custom-form-input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.custom-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.custom-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.custom-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.custom-number-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  height: 42px;
+  background: #ffffff;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+
+.custom-number-stepper .stepper-btn {
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0 14px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+}
+
+.custom-number-stepper .stepper-btn:hover {
+  color: #0f172a;
+}
+
+.custom-number-stepper .stepper-val {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}

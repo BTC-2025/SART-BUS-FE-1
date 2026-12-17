@@ -30,7 +30,7 @@ const updateCategory = (data) => {
 };
 const deleteCategory = (_id) => businessApi.delete(`/vehicles-catalog/categories/${_id}`);
 const uploadImage = (formData) => businessApi.post('/vehicles-catalog/upload', formData);
-const toast = { success: () => {}, error: () => {} };
+const toast = { success: () => { }, error: () => { } };
 const useNavigate = () => (p) => {
   if (typeof window !== 'undefined') {
     window.history.pushState({}, '', p);
@@ -44,7 +44,7 @@ const VEHICLE_TYPES = [
   'Cars & SUVs',
   'Buses',
   'Trucks / Lorries',
-  'Commercial Vans',
+
   '3-Wheelers',
   'Electric',
 ];
@@ -119,9 +119,8 @@ function VehicleTypeCombobox({ value, onChange }) {
               type="button"
               role="option"
               aria-selected={index === activeIndex}
-              className={`block w-full px-3 py-2 text-left text-sm ${
-                index === activeIndex ? 'bg-amber-50 text-red-900' : 'text-gray-700'
-              } hover:bg-amber-50`}
+              className={`block w-full px-3 py-2 text-left text-sm ${index === activeIndex ? 'bg-amber-50 text-red-900' : 'text-gray-700'
+                } hover:bg-amber-50`}
               onMouseDown={event => event.preventDefault()}
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => selectType(type)}

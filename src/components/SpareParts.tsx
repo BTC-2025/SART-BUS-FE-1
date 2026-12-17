@@ -6,12 +6,10 @@ export const VEHICLE_TYPES = [
   'All Vehicles',
   'Cars & SUVs',
   'Bikes & Scooters',
-  'Commercial Vans',
   'Buses',
   'Trucks / Lorries',
-  'Agri Tractors',
   '3-Wheelers',
-  'Electric (EV)'
+
 ];
 
 export const PART_CATEGORIES = [

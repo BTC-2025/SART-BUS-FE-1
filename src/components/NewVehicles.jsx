@@ -3,6 +3,7 @@ import ProductCreateMaroon from './ProductCreateMaroon';
 import { CategoryCreate } from './CategoryAdmin';
 import { SubCategoryCreate } from './SubCategoryAdmin';
 import { businessApi } from '../lib/businessApi';
+import { checkVehicleLimit, getActiveSubscription } from '../lib/subscriptionPlan';
 import {
   LayoutGrid,
   ListTree,
@@ -155,14 +156,15 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
       ? 'category'
       : initialSubTab === 'createsubcategory'
         ? 'subcategory'
-        : initialSubTab === 'createproduct'
+        : initialSubTab === 'createproduct' || initialSubTab === 'editproduct'
           ? 'products'
           : initialSubTab;
   const [activeTab, setActiveTab] = useState(normalizedTab);
   const [createPage, setCreatePage] = useState(
     initialSubTab === 'createcategory' ||
       initialSubTab === 'createsubcategory' ||
-      initialSubTab === 'createproduct'
+      initialSubTab === 'createproduct' ||
+      initialSubTab === 'editproduct'
       ? initialSubTab
       : null
   );
@@ -172,7 +174,8 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
     if (
       initialSubTab === 'createcategory' ||
       initialSubTab === 'createsubcategory' ||
-      initialSubTab === 'createproduct'
+      initialSubTab === 'createproduct' ||
+      initialSubTab === 'editproduct'
     ) {
       setCreatePage(initialSubTab);
     } else {
@@ -222,18 +225,50 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
         }
         const prodList = prodRes?.products || prodRes?.data || (Array.isArray(prodRes) ? prodRes : null);
         if (Array.isArray(prodList) && prodList.length > 0) {
+          const toImgStr = (val) => (typeof val === 'string' ? val : val?.url || '');
           setProducts(
-            prodList.map((p) => ({
-              id: p._id || p.id,
-              image: p.image || p.images?.[0] || '',
-              type: p.type || p.vehicleType || '—',
-              vehicleBrand: p.vehicleBrand || p.brandName || '—',
-              vehicleModel: p.vehicleModel || p.model || '—',
-              productName: p.productName || p.name || '—',
-              variants: Array.isArray(p.variants) ? `${p.variants.length} colors` : p.variants || '0 colors',
-              price: p.price ? `₹${p.price}` : '—',
-              status: p.status ?? p.isActive ?? true,
-            }))
+            prodList.map((p) => {
+              const cid = typeof p.categoryId === 'object' ? p.categoryId?._id : p.categoryId;
+              const sid = typeof (p.subcategoryId || p.subCategoryId) === 'object' ? (p.subcategoryId || p.subCategoryId)?._id : (p.subcategoryId || p.subCategoryId);
+              const cat = (Array.isArray(catList) ? catList : []).find((c) => String(c._id || c.id) === String(cid));
+              const sub = (Array.isArray(subList) ? subList : []).find((s) => String(s._id || s.id) === String(sid));
+              const resolvedImg =
+                toImgStr(p.image) ||
+                toImgStr(p.heroImage) ||
+                toImgStr(p.featuredImage) ||
+                toImgStr(p.images?.[0]) ||
+                toImgStr(p.galleryImages?.[0]) ||
+                toImgStr(p.exteriorImages?.[0]) ||
+                toImgStr(p.sideProfileImages?.[0]) ||
+                toImgStr(p.interiorImages?.[0]) ||
+                toImgStr(p.categorizedImages?.outsideExterior?.[0]) ||
+                toImgStr(p.categorizedImages?.sideProfile?.[0]) ||
+                toImgStr(p.categorizedImages?.insideInterior?.[0]) ||
+                toImgStr(p.categorizedImages?.heroTransparent) ||
+                toImgStr(p.specs?.image) ||
+                toImgStr(p.specs?.heroImage) ||
+                toImgStr(p.specs?.exteriorImages?.[0]) ||
+                toImgStr(p.specs?.sideProfileImages?.[0]) ||
+                toImgStr(p.specs?.interiorImages?.[0]) ||
+                toImgStr(p.specs?.categorizedImages?.outsideExterior?.[0]) ||
+                '';
+              const resolvedPrice =
+                p.price && Number(p.price) > 0
+                  ? `₹${p.price}`
+                  : p.priceMin || p.minPrice || p.pricing?.exShowroomMin || (p.pricing?.exShowroomMinLakh ? `₹${p.pricing.exShowroomMinLakh} Lakh` : '') || '—';
+              return {
+                id: p._id || p.id,
+                image: resolvedImg,
+                type: p.type || p.vehicleType || cat?.vehicleType || cat?.name || '—',
+                vehicleBrand: p.vehicleBrand || p.brandName || p.brand || cat?.brandName || cat?.name || '—',
+                vehicleModel: p.vehicleModel || p.brandModel || p.model || sub?.subCategoryName || sub?.vehicleModel || sub?.name || '—',
+                productName: p.productName || p.name || '—',
+                variants: Array.isArray(p.variants) ? `${p.variants.length} colors` : p.variants || '0 colors',
+                price: resolvedPrice,
+                status: p.status ?? p.available ?? p.isActive ?? true,
+                raw: p,
+              };
+            })
           );
         }
       } catch {
@@ -258,6 +293,18 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [subForm, setSubForm] = useState({ vehicleModel: '', vehicleType: '', brandName: '', image: '', icon: '', available: true });
+  const [editProdItem, setEditProdItem] = useState(null);
+  const [activeSub, setActiveSub] = useState(() => getActiveSubscription());
+  const [limitError, setLimitError] = useState('');
+
+  React.useEffect(() => {
+    const syncSub = () => {
+      setActiveSub(getActiveSubscription());
+      setLimitError('');
+    };
+    window.addEventListener('sart_subscription_updated', syncSub);
+    return () => window.removeEventListener('sart_subscription_updated', syncSub);
+  }, []);
   const [prodForm, setProdForm] = useState({ productName: '', type: '', vehicleBrand: '', vehicleModel: '', image: '', price: '', status: true });
   const [form, setForm] = useState({
     brandImage: '',
@@ -329,11 +376,33 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
     }
   };
 
+  const goToSubscription = () => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', '/Manageyouraccount/Subscription');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    }
+  };
+
   const openCreateProduct = () => {
+    const limitStatus = checkVehicleLimit(products.length);
+    if (!limitStatus.allowed) {
+      setLimitError(limitStatus.message);
+      return;
+    }
+    setLimitError('');
     setProdForm({ productName: '', type: '', vehicleBrand: '', vehicleModel: '', image: '', price: '', status: true });
     setCreatePage('createproduct');
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', '/NewVehicles/category/sub-category/Createproduct');
+    }
+  };
+
+  const openEditProduct = (item) => {
+    setEditProdItem(item?.raw || item || null);
+    setCreatePage('editproduct');
+    if (typeof window !== 'undefined') {
+      const idPart = item?.id ? `?id=${encodeURIComponent(item.id)}` : '';
+      window.history.pushState({}, '', `/NewVehicles/category/sub-category/products/edit${idPart}`);
     }
   };
 
@@ -594,7 +663,44 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
         </div>
       )}
 
-      {createPage === 'createproduct' && <ProductCreateMaroon />}
+      {createPage === 'createproduct' && (() => {
+        const limitStatus = checkVehicleLimit(products.length);
+        if (!limitStatus.allowed) {
+          return (
+            <div className="bg-white rounded-xl shadow-sm border border-amber-300 p-6 max-w-2xl space-y-4">
+              <h2 className="text-lg font-bold text-[#640101]">Subscription Vehicle Limit Reached</h2>
+              <p className="text-sm text-gray-700">{limitStatus.message}</p>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={goToSubscription}
+                  className="px-4 py-2 rounded-lg text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 cursor-pointer"
+                >
+                  Upgrade Subscription Plan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => closeCreatePage('products', '/NewVehicles/category/sub-category/products')}
+                  className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-300 text-gray-700 cursor-pointer"
+                >
+                  Back to Products
+                </button>
+              </div>
+            </div>
+          );
+        }
+        return (
+          <ProductCreateMaroon
+            onDone={() => closeCreatePage('products', '/NewVehicles/category/sub-category/products')}
+          />
+        );
+      })()}
+      {createPage === 'editproduct' && (
+        <ProductCreateMaroon
+          initialData={editProdItem}
+          onDone={() => closeCreatePage('products', '/NewVehicles/category/sub-category/products')}
+        />
+      )}
       {false && createPage === 'createproduct' && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 max-w-7xl">
           <div className="flex items-center justify-between mb-4">
@@ -736,6 +842,45 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
           </div>
 
           {/* Main Card */}
+          {activeTab === 'products' && (
+            <div className="mb-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                <div className="text-xs sm:text-sm text-indigo-950 font-medium">
+                  {activeSub ? (
+                    <>
+                      <span className="font-bold">{activeSub.name}</span> ({activeSub.price}) • Vehicles Added:{' '}
+                      <span className="font-bold">
+                        {products.length} / {activeSub.vehicleLimit === null ? 'Unlimited' : activeSub.vehicleLimit}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-amber-800 font-semibold">
+                      No active Primary Business subscription. Subscribe to add vehicles (₹1,499: 15 vehicles • ₹2,999: 50 vehicles • ₹5,999: Unlimited).
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={goToSubscription}
+                  className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {activeSub ? 'Upgrade Subscription' : 'Choose Subscription Plan'}
+                </button>
+              </div>
+              {limitError && (
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-red-50 border border-red-300 text-red-900 text-sm">
+                  <span>{limitError}</span>
+                  <button
+                    type="button"
+                    onClick={goToSubscription}
+                    className="px-3 py-1.5 rounded-lg bg-[#640101] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Upgrade Now
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
             {/* Search & Page Size */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-4">
@@ -862,7 +1007,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                             <div className="flex items-center gap-2">
                                               <button
                                                 type="button"
-                                                onClick={() => window.alert(`${item.productName} (${item.vehicleBrand})`)}
+                                                onClick={() => openEditProduct(item)}
                                                 className="p-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                                                 title="View"
                                               >
@@ -870,15 +1015,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                               </button>
                                               <button
                                                 type="button"
-                                                onClick={() => {
-                                                  const name = window.prompt('Product Name:', item.productName);
-                                                  if (!name) return;
-                                                  setProducts((prev) =>
-                                                    prev.map((p) =>
-                                                      p.id === item.id ? { ...p, productName: name } : p
-                                                    )
-                                                  );
-                                                }}
+                                                onClick={() => openEditProduct(item)}
                                                 className="p-2 rounded-md text-white cursor-pointer"
                                                 style={{ backgroundColor: '#d4af37' }}
                                                 title="Edit"
@@ -996,11 +1133,17 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                 <tr key={item.id} className="hover:bg-gray-50">
                                   <td className="py-3 px-4 text-gray-700">{idx + 1}</td>
                                   <td className="py-3 px-4">
-                                    <img
-                                      src={item.image}
-                                      alt={item.productName}
-                                      className="w-12 h-12 object-cover rounded border border-gray-200 bg-white"
-                                    />
+                                    {item.image ? (
+                                      <img
+                                        src={item.image}
+                                        alt={item.productName}
+                                        className="w-12 h-12 object-contain rounded border border-gray-200 bg-white"
+                                      />
+                                    ) : (
+                                      <div className="w-12 h-12 rounded border border-gray-200 bg-gray-50 flex items-center justify-center text-[10px] text-gray-400">
+                                        No Img
+                                      </div>
+                                    )}
                                   </td>
                                   <td className="py-3 px-4 text-gray-700">{item.type}</td>
                                   <td className="py-3 px-4 font-medium text-gray-800">{item.vehicleBrand}</td>
@@ -1026,7 +1169,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                     <div className="flex items-center gap-2">
                                       <button
                                         type="button"
-                                        onClick={() => window.alert(`${item.productName} (${item.vehicleBrand})`)}
+                                        onClick={() => openEditProduct(item)}
                                         className="p-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                                         title="View"
                                       >
@@ -1034,15 +1177,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                       </button>
                                       <button
                                         type="button"
-                                        onClick={() => {
-                                          const name = window.prompt('Product Name:', item.productName);
-                                          if (!name) return;
-                                          setProducts((prev) =>
-                                            prev.map((p) =>
-                                              p.id === item.id ? { ...p, productName: name } : p
-                                            )
-                                          );
-                                        }}
+                                        onClick={() => openEditProduct(item)}
                                         className="p-2 rounded-md text-white cursor-pointer"
                                         style={{ backgroundColor: '#d4af37' }}
                                         title="Edit"
@@ -1169,11 +1304,17 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                 <tr key={item.id} className="hover:bg-gray-50">
                                   <td className="py-3 px-4 text-gray-700">{idx + 1}</td>
                                   <td className="py-3 px-4">
-                                    <img
-                                      src={item.image}
-                                      alt={item.productName}
-                                      className="w-12 h-12 object-cover rounded border border-gray-200 bg-white"
-                                    />
+                                    {item.image ? (
+                                      <img
+                                        src={item.image}
+                                        alt={item.productName}
+                                        className="w-12 h-12 object-contain rounded border border-gray-200 bg-white"
+                                      />
+                                    ) : (
+                                      <div className="w-12 h-12 rounded border border-gray-200 bg-gray-50 flex items-center justify-center text-[10px] text-gray-400">
+                                        No Img
+                                      </div>
+                                    )}
                                   </td>
                                   <td className="py-3 px-4 text-gray-700">{item.type}</td>
                                   <td className="py-3 px-4 font-medium text-gray-800">{item.vehicleBrand}</td>
@@ -1199,7 +1340,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                     <div className="flex items-center gap-2">
                                       <button
                                         type="button"
-                                        onClick={() => window.alert(`${item.productName} (${item.vehicleBrand})`)}
+                                        onClick={() => openEditProduct(item)}
                                         className="p-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                                         title="View"
                                       >
@@ -1207,15 +1348,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                                       </button>
                                       <button
                                         type="button"
-                                        onClick={() => {
-                                          const name = window.prompt('Product Name:', item.productName);
-                                          if (!name) return;
-                                          setProducts((prev) =>
-                                            prev.map((p) =>
-                                              p.id === item.id ? { ...p, productName: name } : p
-                                            )
-                                          );
-                                        }}
+                                        onClick={() => openEditProduct(item)}
                                         className="p-2 rounded-md text-white cursor-pointer"
                                         style={{ backgroundColor: '#d4af37' }}
                                         title="Edit"
@@ -1337,11 +1470,17 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                         <tr key={item.id} className="hover:bg-gray-50">
                           <td className="py-3 px-4 text-gray-700">{idx + 1}</td>
                           <td className="py-3 px-4">
-                            <img
-                              src={item.image}
-                              alt={item.productName}
-                              className="w-12 h-12 object-cover rounded border border-gray-200 bg-white"
-                            />
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.productName}
+                                className="w-12 h-12 object-contain rounded border border-gray-200 bg-white"
+                              />
+                            ) : (
+                              <div className="w-12 h-12 rounded border border-gray-200 bg-gray-50 flex items-center justify-center text-[10px] text-gray-400">
+                                No Img
+                              </div>
+                            )}
                           </td>
                           <td className="py-3 px-4 text-gray-700">{item.type}</td>
                           <td className="py-3 px-4 font-medium text-gray-800">{item.vehicleBrand}</td>
@@ -1367,7 +1506,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                             <div className="flex items-center gap-2">
                               <button
                                 type="button"
-                                onClick={() => window.alert(`${item.productName} (${item.vehicleBrand})`)}
+                                onClick={() => openEditProduct(item)}
                                 className="p-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
                                 title="View"
                               >
@@ -1375,15 +1514,7 @@ export default function NewVehicles({ initialSubTab = 'category' }) {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const name = window.prompt('Product Name:', item.productName);
-                                  if (!name) return;
-                                  setProducts((prev) =>
-                                    prev.map((p) =>
-                                      p.id === item.id ? { ...p, productName: name } : p
-                                    )
-                                  );
-                                }}
+                                onClick={() => openEditProduct(item)}
                                 className="p-2 rounded-md text-white cursor-pointer"
                                 style={{ backgroundColor: '#d4af37' }}
                                 title="Edit"

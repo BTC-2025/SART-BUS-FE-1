@@ -1,0 +1,1455 @@
+/* =========================================================================
+   B2AUTH STYLING & SIDE DRAWER (Google Account Card & Form Styling)
+   ========================================================================= */
+
+.b2auth-container {
+  min-height: 100vh;
+  width: 100%;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.b2auth-card {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border: 1px solid #e2e8f0;
+}
+
+.b2auth-logo-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.b2auth-brand-image {
+  height: 48px;
+  width: auto;
+  max-width: 180px;
+  object-fit: contain;
+}
+
+.b2auth-brand-badge {
+  height: 54px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.b2auth-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0 0 4px 0;
+}
+
+.b2auth-subtitle {
+  text-align: center;
+  font-size: 13.5px;
+  color: #64748b;
+  margin: 0 0 20px 0;
+}
+
+.b2auth-error-banner {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.b2auth-info-banner {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.b2auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.b2auth-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.b2auth-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.b2auth-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.b2auth-input {
+  width: 100%;
+  height: 46px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.b2auth-input:focus {
+  background: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.b2auth-toggle-pwd {
+  position: absolute;
+  right: 12px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.b2auth-forgot-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.b2auth-forgot-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.b2auth-forgot-link:hover {
+  text-decoration: underline;
+}
+
+.b2auth-submit-btn {
+  height: 46px;
+  background: #1d4ed8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(29, 78, 216, 0.3);
+  margin-top: 6px;
+}
+
+.b2auth-submit-btn:hover {
+  background: #1e40af;
+}
+
+.b2auth-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.b2auth-links-left {
+  display: flex;
+  gap: 12px;
+}
+
+.b2auth-links-left a {
+  font-size: 12.5px;
+  color: #64748b;
+  text-decoration: none;
+}
+
+.b2auth-links-left a:hover {
+  color: #0f172a;
+}
+
+.b2auth-create-link {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1d4ed8;
+  text-decoration: none;
+}
+
+.b2auth-create-link:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================================
+   REGISTER: ROLE SELECTION CARDS (Screenshot 5)
+   ========================================================================= */
+.role-selection-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.role-select-box {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-select-box.active {
+  background: #eff6ff;
+  border-color: #4f46e5;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.15);
+}
+
+.role-header-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #4f46e5;
+  margin-bottom: 2px;
+}
+
+.role-sub-title {
+  font-size: 11.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.commercial-subtype-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #f8fafc;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  margin-bottom: 2px;
+}
+
+.subtype-radio-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.subtype-radio-pill input[type="radio"] {
+  accent-color: #4f46e5;
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.b2auth-email-addon-group {
+  display: flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.2s;
+  height: 46px;
+  box-sizing: border-box;
+}
+
+.b2auth-email-addon-group:focus-within {
+  background: #ffffff;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.b2auth-email-input {
+  flex: 1;
+  height: 100%;
+  background: transparent;
+  border: none;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #0f172a;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.b2auth-email-addon {
+  padding: 0 16px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-left: 1px solid #cbd5e1;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.b2auth-row-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.b2auth-btn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.b2auth-btn-back {
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  font-weight: 700;
+  color: #4f46e5;
+  cursor: pointer;
+  padding: 10px 16px;
+}
+
+.b2auth-btn-next {
+  flex: 1;
+  height: 44px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s;
+}
+
+.b2auth-btn-next:hover {
+  background: #4338ca;
+}
+
+/* OTP Banner */
+.otp-verification-banner {
+  text-align: center;
+  padding: 10px 0;
+}
+
+.otp-icon {
+  font-size: 36px;
+  color: #4f46e5;
+  margin-bottom: 8px;
+}
+
+.otp-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.otp-desc {
+  font-size: 13px;
+  color: #64748b;
+  margin: 6px 0 12px 0;
+}
+
+.mock-otp-chip {
+  display: inline-block;
+  background: #eff6ff;
+  border: 1px dashed #3b82f6;
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  color: #1d4ed8;
+}
+
+.otp-large-input {
+  text-align: center;
+  letter-spacing: 6px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+/* =========================================================================
+   RIGHT SIDEBAR TOOL STRIP & FIN-PRO ACCOUNT CARD (User's Exact Uploaded Images)
+   ========================================================================= */
+/* Vertical Right-Side Tool Strip matching user's exact design */
+.side-tool-strip {
+  position: fixed;
+  right: 0;
+  top: 92px; /* Starts directly below the sub-navbar (48px main + 44px subnav) */
+  bottom: 0;
+  width: 58px;
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 12px;
+  z-index: 900;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.03);
+}
+
+.tool-strip-pill-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: transparent;
+}
+
+.tool-strip-pill-btn:hover {
+  transform: scale(1.06);
+}
+
+/* 1. SART Business Logo Button (Blue B) */
+.tool-strip-pill-btn.business-brand {
+  background: #ffffff;
+  border: 1.5px solid #dbeafe;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+/* 2. Yellow Calendar Icon matching user screenshot 1 */
+.tool-strip-pill-btn.calendar {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+/* 3. Mint Calculator matching user screenshot 1 */
+.tool-strip-pill-btn.calculator {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+/* 4. Contact / ID Card matching user screenshot 1 */
+.tool-strip-pill-btn.contact-id {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+/* 5. Document / Note Pink matching user screenshot 1 */
+.tool-strip-pill-btn.doc-note {
+  background: #fdf2f8;
+  color: #db2777;
+}
+
+/* Small horizontal divider */
+.tool-strip-divider {
+  width: 28px;
+  height: 1.5px;
+  background: #e2e8f0;
+  border-radius: 2px;
+  margin: 4px 0;
+}
+
+/* 6. Dashed Add Button matching user screenshot 1 */
+.tool-strip-pill-btn.add-more {
+  border: 1.5px dashed #cbd5e1;
+  color: #94a3b8;
+  background: transparent;
+}
+
+.tool-strip-pill-btn.add-more:hover {
+  border-color: #3b82f6;
+  color: #3b82f6;
+}
+
+/* Bottom tools */
+.tool-strip-pill-btn.bottom-tool {
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.tool-strip-pill-btn.bottom-tool:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Fin-Pro Account Popout Card from User's Screenshot 1 */
+.google-account-modal-overlay {
+  position: fixed;
+  top: 120px;
+  right: 64px;
+  z-index: 1500;
+  animation: fadeInPop 0.18s ease-out;
+}
+
+@keyframes fadeInPop {
+  from {
+    opacity: 0;
+    transform: translateX(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.side-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: #f1f5f9;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+
+.side-modal-close:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+/* Bit-Tool Dynamic Popup Card */
+.bittool-popup-card {
+  width: 360px;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.16);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.bittool-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.bittool-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bittool-badge-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.bittool-badge-icon.calendar {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.bittool-badge-icon.idea {
+  background: #fffbeb;
+  color: #f59e0b;
+}
+
+.bittool-badge-icon.tasks {
+  background: #eff6ff;
+  color: #3b82f6;
+}
+
+.bittool-badge-icon.notes {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.bittool-badge-icon.settings {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #e2e8f0;
+}
+
+.bittool-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.bittool-desc {
+  margin: 2px 0 0 0;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.bittool-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  color: #1e293b;
+}
+
+.live-status-pill {
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
+.bittool-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.schedule-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.schedule-time {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0284c7;
+  background: #e0f2fe;
+  padding: 4px 6px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.schedule-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.schedule-info strong {
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.schedule-info span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.badge-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.badge-tag.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.badge-tag.yellow {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.badge-tag.blue {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.bittool-action-btn {
+  width: 100%;
+  background: #002878;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bittool-action-btn:hover {
+  background: #001f5c;
+  transform: translateY(-1px);
+}
+
+.insight-card-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.insight-card-item strong {
+  font-size: 12.5px;
+  color: #0f172a;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.insight-card-item p {
+  margin: 0;
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.task-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.task-row label strong {
+  display: block;
+  font-size: 12.5px;
+  color: #0f172a;
+}
+
+.task-row label span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.bittool-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12.5px;
+  font-family: inherit;
+  resize: vertical;
+  color: #1e293b;
+}
+
+.bittool-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.shortcut-tile {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.shortcut-tile:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  transform: translateY(-2px);
+}
+
+.shortcut-tile i {
+  font-size: 20px;
+}
+
+.shortcut-tile span {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.text-green { color: #16a34a; }
+.text-amber { color: #f59e0b; }
+.text-blue { color: #2563eb; }
+.text-purple { color: #9333ea; }
+
+.tool-strip-pill-btn.active-tool {
+  box-shadow: 0 0 0 2px #2563eb, 0 4px 10px rgba(37, 99, 235, 0.25);
+  transform: scale(1.08);
+}
+
+.finpro-account-card {
+  width: 320px;
+  background: #ffffff;
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.16);
+  border: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.finpro-avatar-wrap {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin-bottom: 12px;
+}
+
+.finpro-avatar-circle {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+.finpro-camera-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.finpro-account-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.finpro-account-email {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 12px;
+  word-break: break-all;
+}
+
+.finpro-primary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #16a34a;
+  font-size: 12.5px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.finpro-btn-manage {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: all 0.15s ease;
+}
+
+.finpro-btn-manage:hover {
+  background: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.finpro-menu-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 14px;
+  margin-bottom: 14px;
+}
+
+.finpro-menu-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #334155;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.finpro-menu-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.finpro-menu-item i {
+  font-size: 15px;
+  color: #64748b;
+  width: 18px;
+}
+
+.finpro-signout-wrap {
+  width: 100%;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+
+.finpro-btn-signout {
+  background: transparent;
+  border: none;
+  color: #dc2626;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 6px 16px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+
+.finpro-btn-signout:hover {
+  background: #fef2f2;
+}
+/* =========================================================================
+   DOCK PANELS (Beside Icons: Calendar, Calc, Contacts, Notes - Images 1,2,3,4)
+   ========================================================================= */
+
+.side-bittool-dock-panel {
+  position: fixed;
+  top: 92px;
+  right: 58px;
+  width: 440px;
+  bottom: 0;
+  background: #ffffff;
+  border-left: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.05);
+  z-index: 850;
+  display: flex;
+  flex-direction: column;
+  animation: slidePanelIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y: auto;
+}
+
+@keyframes slidePanelIn {
+  from {
+    transform: translateX(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.bittool-dock-header {
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.bittool-dock-title {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #0f172a;
+  letter-spacing: 0.6px;
+}
+
+.dock-close-icon-btn {
+  background: #f1f5f9;
+  border: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.dock-close-icon-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.dock-head-action-btn {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.dock-head-action-btn.red {
+  color: #ef4444;
+}
+
+.dock-head-action-btn:hover {
+  background: #e2e8f0;
+}
+
+.dock-panel-inner {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* 1. CALENDAR STYLES (Image 1) */
+.cal-month-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 8px 14px;
+  margin-bottom: 18px;
+}
+
+.cal-month-heading {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.cal-nav-arrow-btn {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #475569;
+  font-size: 13px;
+}
+
+.cal-days-grid-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  margin-bottom: 24px;
+}
+
+.cal-weekdays-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.cal-month-days-matrix {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.cal-day-cell {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.cal-day-cell:hover {
+  background: #f1f5f9;
+}
+
+.cal-day-cell.today-active {
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.35);
+}
+
+.cal-schedule-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.cal-schedule-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+  letter-spacing: 0.5px;
+}
+
+.cal-add-schedule-btn {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #2563eb;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cal-schedule-empty-box {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* 2. BETA CALC STYLES (Image 2) */
+.calc-inner {
+  padding: 16px;
+  background: #ffffff;
+}
+
+.calc-base-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.calc-screen-display {
+  font-size: 38px;
+  font-weight: 900;
+  color: #0f172a;
+  text-align: right;
+  padding: 10px 0;
+  word-break: break-all;
+  min-height: 58px;
+}
+
+.calc-shortcuts-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.calc-shortcut-pill {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  color: #047857;
+  cursor: pointer;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calc-shortcut-pill:hover {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.calc-buttons-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.calc-btn {
+  height: 52px;
+  border-radius: 12px;
+  border: 1px solid #f1f5f9;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.12s ease;
+}
+
+.calc-btn.num {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.calc-btn.num:hover {
+  background: #e2e8f0;
+}
+
+.calc-btn.operator {
+  background: #ecfdf5;
+  color: #059669;
+  font-weight: 800;
+}
+
+.calc-btn.operator:hover {
+  background: #d1fae5;
+}
+
+.calc-btn.danger {
+  background: #fef2f2;
+  color: #ef4444;
+}
+
+.calc-btn.soft {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.calc-btn.equal-tall {
+  grid-column: 4;
+  grid-row: span 2;
+  height: 114px;
+  background: #059669;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: 900;
+  border: none;
+  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+}
+
+.calc-btn.equal-tall:hover {
+  background: #047857;
+}
+
+.calc-tape-total-card {
+  background: #0f172a;
+  border-radius: 12px;
+  padding: 14px 18px;
+  color: #ffffff;
+  margin-top: auto;
+}
+
+.calc-tape-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 0.8px;
+  margin-bottom: 4px;
+}
+
+.calc-tape-value {
+  font-size: 22px;
+  font-weight: 900;
+  color: #10b981;
+}
+
+/* 3. GLOBAL CONTACTS STYLES (Image 3) */
+.contacts-action-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.contacts-main-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.contacts-add-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+}
+
+.contacts-search-box {
+  position: relative;
+  margin-bottom: 28px;
+}
+
+.contacts-search-box .search-ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.contacts-search-box input {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border-radius: 12px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.contacts-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #64748b;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* 4. NOTES STYLES (Image 4) */
+.notes-action-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.notes-main-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.notes-new-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+}
+
+.notes-empty-box {
+  background: #ffffff;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 16px;
+  padding: 60px 24px;
+  text-align: center;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.5;
+}

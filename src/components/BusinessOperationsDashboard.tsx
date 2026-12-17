@@ -88,8 +88,8 @@ export default function BusinessOperationsDashboard({
     try {
       const endpoints = [
         // 1. Rentals
-        fetch('http://localhost:5000/api/rental/bookings', { cache: 'no-store' })
-          .catch(() => fetch('http://localhost:3005/api/rental/bookings', { cache: 'no-store' })),
+        fetch('http://localhost:3005/api/rental/bookings', { cache: 'no-store' })
+          .catch(() => fetch('http://localhost:5000/api/rental/bookings', { cache: 'no-store' })),
         // 2. Carriers
         fetch('http://localhost:5000/api/carriers/bookings', { cache: 'no-store' })
           .catch(() => fetch('http://localhost:3005/api/carriers/bookings', { cache: 'no-store' })),

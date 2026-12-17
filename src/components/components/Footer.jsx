@@ -1,0 +1,210 @@
+import React, { useState } from 'react';
+import './Footer.css';
+
+export default function Footer({ onNavigate = () => { } }) {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (email.trim()) {
+      setSubscribed(true);
+      setTimeout(() => setSubscribed(false), 4000);
+      setEmail('');
+    }
+  };
+
+  const scrollToTop = () => {
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleLinkClick = (tab) => {
+    if (onNavigate) {
+      onNavigate(tab);
+    }
+    scrollToTop();
+  };
+
+  return (
+    <footer className="sart-universal-footer">
+      {/* Main Footer Body */}
+      <div className="sart-footer-main">
+        <div className="sart-footer-container">
+          {/* Column 1: Brand Tagline, Description & Social Icons */}
+          <div className="sart-footer-col sart-footer-brand-col">
+            <h3 className="sart-brand-tagline">
+              Your One Stop Solution for<br />
+              Rides, Cargo, Rentals & More
+            </h3>
+            <p className="sart-brand-description">
+              Book rides, send parcels, rent vehicles, hire drivers and explore more — all in one place. Fast, safe and reliable.
+            </p>
+
+            <div className="sart-social-links">
+              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="sart-social-btn" aria-label="Facebook">
+                <i className="fa-brands fa-facebook-f"></i>
+              </a>
+              <a href="https://x.com" target="_blank" rel="noopener noreferrer" className="sart-social-btn" aria-label="X">
+                <i className="fa-brands fa-x-twitter"></i>
+              </a>
+              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="sart-social-btn" aria-label="Instagram">
+                <i className="fa-brands fa-instagram"></i>
+              </a>
+              <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="sart-social-btn" aria-label="YouTube">
+                <i className="fa-brands fa-youtube"></i>
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" className="sart-social-btn" aria-label="LinkedIn">
+                <i className="fa-brands fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+
+          {/* Column 2: Quick Links */}
+          <div className="sart-footer-col">
+            <h4 className="sart-col-heading">Quick Links</h4>
+            <ul className="sart-col-list">
+              <li><button type="button" onClick={() => handleLinkClick('home')}>Home</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>About Us</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>How It Works</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>Safety & Trust</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>Help & Support</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>Contact Us</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>Blog</button></li>
+              <li><button type="button" onClick={() => handleLinkClick('home')}>Careers</button></li>
+            </ul>
+          </div>
+
+          {/* Column 3: Our Services */}
+          <div className="sart-footer-col">
+            <h4 className="sart-col-heading">Our Services</h4>
+            <ul className="sart-services-list">
+              <li>
+                <button type="button" onClick={() => handleLinkClick('home')}>
+                  <span className="sart-service-icon green"><i className="fa-solid fa-car-side"></i></span>
+                  <span>Rides</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleLinkClick('carriers')}>
+                  <span className="sart-service-icon orange"><i className="fa-solid fa-truck"></i></span>
+                  <span>Carrier</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleLinkClick('rentals')}>
+                  <span className="sart-service-icon blue"><i className="fa-solid fa-car"></i></span>
+                  <span>Rentals</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleLinkClick('drivers')}>
+                  <span className="sart-service-icon purple"><i className="fa-solid fa-user-tie"></i></span>
+                  <span>Drivers</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleLinkClick('parking')}>
+                  <span className="sart-service-icon teal"><i className="fa-solid fa-square-parking"></i></span>
+                  <span>Parkings</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleLinkClick('home')}>
+                  <span className="sart-service-icon amber"><i className="fa-solid fa-wrench"></i></span>
+                  <span>Store & Mechanic</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => handleLinkClick('home')}>
+                  <span className="sart-service-icon red"><i className="fa-solid fa-users"></i></span>
+                  <span>Community</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          {/* Column 4: Download Our App */}
+          <div className="sart-footer-col">
+            <h4 className="sart-col-heading">Download Our App</h4>
+            <p className="sart-app-desc">Get the best experience on your mobile device.</p>
+
+            <div className="sart-store-badges">
+              {/* Google Play Store Badge */}
+              <a href="#play-store" className="sart-store-button">
+                <div className="sart-store-icon">
+                  <i className="fa-brands fa-google-play"></i>
+                </div>
+                <div className="sart-store-text">
+                  <span className="sart-store-sub">GET IT ON</span>
+                  <span className="sart-store-title">Google Play</span>
+                </div>
+              </a>
+
+              {/* Apple App Store Badge */}
+              <a href="#app-store" className="sart-store-button">
+                <div className="sart-store-icon">
+                  <i className="fa-brands fa-apple"></i>
+                </div>
+                <div className="sart-store-text">
+                  <span className="sart-store-sub">DOWNLOAD ON THE</span>
+                  <span className="sart-store-title">App Store</span>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          {/* Column 5: Stay Updated */}
+          <div className="sart-footer-col sart-newsletter-col">
+            <h4 className="sart-col-heading">Stay Updated</h4>
+            <p className="sart-newsletter-desc">Get the latest offers, updates and travel tips.</p>
+
+            <form className="sart-newsletter-form" onSubmit={handleSubscribe}>
+              <div className="sart-newsletter-input-box">
+                <input
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+                <button type="submit" className="sart-newsletter-submit-btn" aria-label="Subscribe">
+                  <i className="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </form>
+            {subscribed && (
+              <span className="sart-newsletter-success">
+                <i className="fa-solid fa-circle-check"></i> Subscribed successfully!
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* Bottom copyright & legal bar */}
+        <div className="sart-footer-bottom-bar">
+          <div className="sart-footer-bottom-container">
+            <p className="sart-copyright">
+              © 2026 SART. All rights reserved.
+            </p>
+
+            <div className="sart-legal-links">
+              <button type="button" onClick={() => handleLinkClick('home')}>Terms & Conditions</button>
+              <span className="sart-legal-separator">|</span>
+              <button type="button" onClick={() => handleLinkClick('home')}>Privacy Policy</button>
+              <span className="sart-legal-separator">|</span>
+              <button type="button" onClick={() => handleLinkClick('home')}>Refund Policy</button>
+              <span className="sart-legal-separator">|</span>
+              <button type="button" onClick={() => handleLinkClick('home')}>Sitemap</button>
+            </div>
+
+            <button type="button" className="sart-scroll-top-btn" onClick={scrollToTop} aria-label="Scroll to top">
+              <i className="fa-solid fa-arrow-up"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

@@ -1,15 +1,24 @@
 import React, { useState } from 'react';
+import { saveActiveSubscription, resolveVehicleLimit } from '../../lib/subscriptionPlan';
 
 export default function PaymentPage({ plan, onBack, flashSaved }) {
   const [method, setMethod] = useState('upi');
   const [upiId, setUpiId] = useState('');
   const [paid, setPaid] = useState(false);
 
+  const planId = plan?.id || 'pro';
   const planName = plan?.name || 'Business Pro';
   const planPrice = plan?.price || '₹2,999 / month';
+  const vehicleLimit = resolveVehicleLimit({ id: planId, price: planPrice, vehicleLimit: plan?.vehicleLimit });
 
   const handlePay = (e) => {
     e.preventDefault();
+    saveActiveSubscription({
+      id: planId,
+      name: planName,
+      price: planPrice,
+      vehicleLimit,
+    });
     setPaid(true);
     if (flashSaved) flashSaved(`Payment successful for ${planName}!`);
   };
@@ -41,7 +50,11 @@ export default function PaymentPage({ plan, onBack, flashSaved }) {
         {paid ? (
           <div className="p-5 rounded-xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
             <p className="text-base font-bold text-emerald-800">Payment Confirmed!</p>
-            <p className="text-xs text-emerald-700">Your {planName} subscription is now active.</p>
+            <p className="text-xs text-emerald-700">
+              Your {planName} subscription is now active (
+              {vehicleLimit === null ? 'Unlimited Vehicles' : `Up to ${vehicleLimit} Vehicles`}
+              ).
+            </p>
           </div>
         ) : (
           <form onSubmit={handlePay} className="space-y-4">
