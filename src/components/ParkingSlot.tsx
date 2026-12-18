@@ -103,7 +103,7 @@ export default function ParkingSlot({
                     endTime: match.endTime,
                     bookingDate: match.date,
                     totalAmount: match.totalAmount,
-                    otp: match.otp || '748921'
+                    otp: match.otp || ''
                   };
                 }
               }
@@ -262,7 +262,7 @@ export default function ParkingSlot({
 
     // Also persist directly to both backend APIs (port 5000 Express & port 3005 Next.js)
     try {
-      const spotPayload = {
+      const spotPayload: Record<string, any> = {
         id: newVehicle.id,
         spotName: newVehicle.name,
         name: newVehicle.name,
@@ -340,7 +340,7 @@ export default function ParkingSlot({
       // Also notify port 3005 if running
       fetch(`http://localhost:3005/api/parking/spots/${id}`, {
         method: 'DELETE'
-      }).catch(() => {});
+      }).catch(() => { });
     } catch (err) {
       console.warn('Failed to delete parking spot on backend:', err);
     }

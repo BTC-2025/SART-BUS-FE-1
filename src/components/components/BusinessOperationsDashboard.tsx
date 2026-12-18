@@ -125,7 +125,7 @@ export default function BusinessOperationsDashboard({
             unifiedList.push({
               id: bId,
               vertical: 'Rentals',
-              vehicleModel: item.vehicleName || item.vehicleSpecs || 'Tata Nexon XZ+',
+              vehicleModel: item.vehicleName || item.vehicleSpecs || '',
               personName: item.customerName || 'Customer',
               mobileNumber: item.customerPhone || item.phone || '+91 98450 12890',
               startDateTime: start,
@@ -269,8 +269,8 @@ export default function BusinessOperationsDashboard({
             const rawTime = new Date(created).getTime();
             const vName: ServiceDomain =
               n.type === 'driver_booking' || n.type === 'driver' ? 'Drivers' :
-              n.type === 'carrier_booking' || n.type === 'carrier' || n.vertical === 'Carriers' ? 'Carriers' :
-              n.type === 'parking_booking' || n.type === 'parking' || n.vertical === 'Parkings' ? 'Parkings' : 'Rentals';
+                n.type === 'carrier_booking' || n.type === 'carrier' || n.vertical === 'Carriers' ? 'Carriers' :
+                  n.type === 'parking_booking' || n.type === 'parking' || n.vertical === 'Parkings' ? 'Parkings' : 'Rentals';
 
             const effectiveStatus: BookingStatus = statusOverrides[bId] || (n.status === 'Completed' ? 'Completed' : 'Running');
 
@@ -314,8 +314,8 @@ export default function BusinessOperationsDashboard({
                 const rawTime = new Date(created).getTime();
                 const vName: ServiceDomain =
                   item.serviceType === 'drivers' || item.type === 'driver_booking' || item.type === 'driver' ? 'Drivers' :
-                  item.serviceType === 'parking' || item.type === 'parking_booking' || item.type === 'parking' ? 'Parkings' :
-                  item.serviceType === 'carriers' || item.type === 'carrier_booking' || item.type === 'carrier' || item.vertical === 'Carriers' ? 'Carriers' : 'Rentals';
+                    item.serviceType === 'parking' || item.type === 'parking_booking' || item.type === 'parking' ? 'Parkings' :
+                      item.serviceType === 'carriers' || item.type === 'carrier_booking' || item.type === 'carrier' || item.vertical === 'Carriers' ? 'Carriers' : 'Rentals';
 
                 const effectiveStatus: BookingStatus = statusOverrides[bId] || (item.status === 'Completed' ? 'Completed' : 'Running');
 
@@ -626,7 +626,7 @@ export default function BusinessOperationsDashboard({
 
   return (
     <div style={{ padding: '24px 32px', background: '#ffffff', minHeight: '100vh', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' }}>
-      
+
       {/* =========================================================================
           SECTION 1: HEADER
          ========================================================================= */}

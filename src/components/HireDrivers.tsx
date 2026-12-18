@@ -571,12 +571,46 @@ export default function HireDrivers({
               </div>
             ) : filtered.length === 0 ? (
               /* Empty State */
-              <div className="owner-fleet-empty-state">
-                <div className="empty-state-icon">
-                  <i className="fa-solid fa-truck" style={{ fontSize: '48px', color: '#cbd5e1' }}></i>
+              <div
+                className="owner-fleet-empty-state"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  padding: '48px 20px',
+                  width: '100%',
+                }}
+              >
+                <div className="empty-state-icon" style={{ marginBottom: '12px' }}>
+                  <svg width="160" height="86" viewBox="0 0 160 86" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <ellipse cx="80" cy="48" rx="54" ry="26" fill="#eff6ff" />
+                    <path d="M28 50 C34 22, 74 16, 108 24" stroke="#cbd5e1" strokeWidth="1.8" strokeDasharray="4 4" fill="none" />
+                    <path d="M112 10 C106.5 10 102 14.5 102 20 C102 27.5 112 36 112 36 C112 36 122 27.5 122 20 C122 14.5 117.5 10 112 10 Z" fill="#bae6fd" stroke="#334155" strokeWidth="1.6" />
+                    <circle cx="112" cy="20" r="3.5" fill="#ffffff" stroke="#334155" strokeWidth="1.5" />
+                    <rect x="46" y="34" width="44" height="30" rx="3" fill="#e2e8f0" stroke="#334155" strokeWidth="1.8" />
+                    <path d="M24 44 H46 V64 H20 V52 C20 47.5 21.8 44 24 44 Z" fill="#bfdbfe" stroke="#334155" strokeWidth="1.8" />
+                    <path d="M26 47 H42 V54 H23.5 L26 47 Z" fill="#ffffff" stroke="#334155" strokeWidth="1.4" />
+                    <circle cx="32" cy="66" r="5.5" fill="#64748b" stroke="#1e293b" strokeWidth="1.8" />
+                    <circle cx="32" cy="66" r="2" fill="#e2e8f0" />
+                    <circle cx="76" cy="66" r="5.5" fill="#64748b" stroke="#1e293b" strokeWidth="1.8" />
+                    <circle cx="76" cy="66" r="2" fill="#e2e8f0" />
+                    <path d="M84 44 H124 L132 54 V64 H84 V44 Z" fill="#f8fafc" stroke="#334155" strokeWidth="1.8" />
+                    <path d="M112 47 H122 L128 54 H112 V47 Z" fill="#dbeafe" stroke="#334155" strokeWidth="1.4" />
+                    <circle cx="95" cy="66" r="5.5" fill="#64748b" stroke="#1e293b" strokeWidth="1.8" />
+                    <circle cx="95" cy="66" r="2" fill="#e2e8f0" />
+                    <circle cx="122" cy="66" r="5.5" fill="#64748b" stroke="#1e293b" strokeWidth="1.8" />
+                    <circle cx="122" cy="66" r="2" fill="#e2e8f0" />
+                    <line x1="14" y1="72" x2="146" y2="72" stroke="#cbd5e1" strokeWidth="2" strokeLinecap="round" />
+                  </svg>
                 </div>
-                <h4 className="empty-state-title">No Fleet Vehicles Found</h4>
-                <p className="empty-state-desc">Click below to add your first commercial logistics vehicle.</p>
+                <h4 className="empty-state-title" style={{ margin: '0 0 6px 0', fontSize: '18px', fontWeight: 800, color: '#0f172a' }}>
+                  No Fleet Vehicles Found
+                </h4>
+                <p className="empty-state-desc" style={{ margin: '0 0 18px 0', fontSize: '13.5px', color: '#64748b', maxWidth: '460px' }}>
+                  Click below to add your first commercial logistics vehicle and start managing your fleet.
+                </p>
                 <button
                   type="button"
                   className="btn-add-fleet-vehicle"

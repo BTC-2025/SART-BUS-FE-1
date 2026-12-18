@@ -262,7 +262,7 @@ export default function ParkingSlot({
 
     // Also persist directly to both backend APIs (port 5000 Express & port 3005 Next.js)
     try {
-      const spotPayload = {
+      const spotPayload: Record<string, any> = {
         id: newVehicle.id,
         spotName: newVehicle.name,
         name: newVehicle.name,
